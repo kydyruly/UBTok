@@ -1,769 +1,6 @@
 <!DOCTYPE html>
-<html lang="kk" class="dark"><head><script data-bard-client-injected="true">
-  document.addEventListener('input', (event) => {
-    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
-      const clonedDoc = document.cloneNode(true);
-      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
-      injectedScripts.forEach(el => el.remove());
-      window.parent.postMessage({
-        type: 'inlineEdit',
-        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
-      }, '*');
-    }
-  });
-</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const SCROLL_KEYS = new Set([
-    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
-  ]);
-  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
-
-  function isTextEntryTarget(target) {
-    if (!target) return false;
-    const tagName = target.tagName;
-    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
-        tagName === 'SELECT' || target.isContentEditable === true;
-  }
-
-  // An element absorbs the key only if it both overflows on the axis being
-  // scrolled and is configured to scroll on that axis. The cheap dimension
-  // test runs first because getComputedStyle forces a style recalc, and this
-  // runs on every keypress. Each axis is read from its own longhand: the
-  // 'overflow' shorthand serializes as two values when the axes differ, which
-  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
-  function canScroll(node, horizontal) {
-    const overflows = horizontal ? node.scrollWidth > node.clientWidth
-                                 : node.scrollHeight > node.clientHeight;
-    if (!overflows) return false;
-    const style = window.getComputedStyle(node);
-    const overflow = horizontal ? style.overflowX : style.overflowY;
-    return overflow === 'auto' || overflow === 'scroll';
-  }
-
-  // Walks up from the event target so nested scrollers keep their behavior.
-  // <body> is included because pages that pin the root height make it the
-  // scroll container.
-  function hasScrollableAncestor(target, horizontal) {
-    let node = target;
-    while (node && node !== document.documentElement) {
-      if (canScroll(node, horizontal)) return true;
-      node = node.parentElement;
-    }
-    return false;
-  }
-
-  function rootCanScroll(horizontal) {
-    const scroller = document.scrollingElement || document.documentElement;
-    if (!scroller) return false;
-    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
-    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
-                      : scroller.scrollHeight > window.innerHeight + 1;
-  }
-
-  window.addEventListener('keydown', function(event) {
-    if (!SCROLL_KEYS.has(event.key)) return;
-    if (event.defaultPrevented) return;
-    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
-    // reserved for shortcuts, so none of them are scroll intent.
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
-
-    const target = event.target;
-    if (isTextEntryTarget(target)) return;
-
-    // Anything that can still absorb the scroll gets to keep it.
-    const horizontal = HORIZONTAL_KEYS.has(event.key);
-    if (rootCanScroll(horizontal)) return;
-    if (hasScrollableAncestor(target, horizontal)) return;
-
-    event.preventDefault();
-  }, {capture: true, passive: false});
-})();</script><script data-bard-client-injected="true">
-let realOriginalGetUserMedia = null;
-if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-}
-
-(function() {
-  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
-    try {
-      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
-        get: function() {
-          return undefined; // Or throw an error
-        },
-        configurable: false
-      });
-    } catch (error) {
-      console.error("Error defining prototype getter:", error);
-    }
-  }
-})();
-
-(function() {
-  const pendingMediaResolvers = {};
-  let nextMediaPromiseId = 0;
-
-  function requestMediaPermissions(constraints) {
-    const mediaPromiseId = nextMediaPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingMediaResolvers[mediaPromiseId] = (granted) => {
-        delete pendingMediaResolvers[mediaPromiseId];
-        resolve(granted);
-      };
-    });
-
-    window.parent.postMessage({
-      type: 'requestMediaPermission',
-      constraints: constraints,
-      promiseId: mediaPromiseId,
-    }, '*');
-
-    return promise;
-  }
-
-  let originalGetUserMedia = realOriginalGetUserMedia;
-
-  function interceptGetUserMedia() {
-    if (navigator.mediaDevices) {
-      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
-        value: function(constraints) {
-          return requestMediaPermissions(constraints).then((granted) => {
-            if (granted) {
-              if (originalGetUserMedia) {
-                return originalGetUserMedia(constraints);
-              } else {
-                throw new Error("Original getUserMedia not available.");
-              }
-            } else {
-              throw new DOMException('Permission denied', 'NotAllowedError');
-            }
-          });
-        },
-        writable: false,
-        configurable: false
-      });
-    }
-  }
-
-  interceptGetUserMedia();
-
-  const observer = new MutationObserver(function(mutationsList, observer) {
-    for (const mutation of mutationsList) {
-      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'childList' && mutation.addedNodes) {
-        mutation.addedNodes.forEach(node => {
-          if (node === navigator.mediaDevices) {
-            interceptGetUserMedia();
-          }
-        });
-      }
-    }
-  });
-
-  function interceptSpeechRecognition() {
-    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
-      return;
-    }
-
-    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    const SpeechRecognitionWrapper = function(...args) {
-      const recognizer = new OriginalSpeechRecognition(...args);
-      const originalStart = recognizer.start.bind(recognizer);
-
-      recognizer.start = function() {
-        requestMediaPermissions({ audio: true }).then(granted => {
-          if (granted) {
-            originalStart();
-          } else {
-            const errorEvent = new SpeechRecognitionErrorEvent('error');
-            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
-            recognizer.dispatchEvent(errorEvent);
-          }
-        });
-      };
-
-      return recognizer;
-    };
-
-    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
-    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
-
-    if (window.SpeechRecognition) {
-      window.SpeechRecognition = SpeechRecognitionWrapper;
-    }
-    if (window.webkitSpeechRecognition) {
-      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
-    }
-  }
-
-  interceptSpeechRecognition();
-
-  window.addEventListener('message', function(event) {
-    if (event.data) {
-      if (event.data.type === 'resolveMediaPermission') {
-        const { promiseId, granted } = event.data;
-        if (pendingMediaResolvers[promiseId]) {
-          pendingMediaResolvers[promiseId](granted);
-        }
-      }
-    }
-  });
-
-})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
-function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
-
- Copyright The Closure Library Authors.
- SPDX-License-Identifier: Apache-2.0
-*/
-function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
-let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
-null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
-G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
-16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
-(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
-(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
-url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
-</script><script data-bard-client-injected="true">((function(modelInformation) {
-  const originalFetch = window.fetch;
-  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
-  let googleLlmBaseApiUrls = [
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
-  ];
-  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-    );
-  });
-  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-
-  const pendingFetchResolvers = {};
-  let nextPromiseId = 0;
-
-  function handleStringInput(input, optionsArgument) {
-    const actualUrl = input;
-    const fetchCallArgs = [actualUrl, optionsArgument];
-    const effectiveOptions = optionsArgument || {};
-    const bodyForApiKeyCheck = effectiveOptions.body;
-    const bodyForPostMessage = effectiveOptions.body;
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  function handleRequestInput(input, optionsArgument) {
-    const actualUrl = input.url;
-    const fetchCallArgs = [input, optionsArgument];
-    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (optionsArgument) {
-      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
-      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
-      if ('body' in optionsArgument) {
-        bodyForApiKeyCheck = optionsArgument.body;
-        bodyForPostMessage = optionsArgument.body;
-      } else {
-        bodyForApiKeyCheck = undefined;
-        bodyForPostMessage = input.body;
-      }
-    } else {
-      bodyForApiKeyCheck = undefined;
-      bodyForPostMessage = input.body;
-    }
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  window.fetch = function(input, optionsArgument) {
-    let actualUrl;
-    let fetchCallArgs;
-    let effectiveOptions = {};
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (typeof input === 'string') {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
-    } else if (input instanceof Request) {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
-    } else {
-      return originalFetch.apply(window, [input, optionsArgument]);
-    }
-
-    effectiveOptions.method = effectiveOptions.method || 'GET';
-    if (!effectiveOptions.headers) {
-      effectiveOptions.headers = new Headers();
-    }
-
-
-    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
-      let apiKeyIsNull = true;
-
-      const regex = new RegExp("models/([^:]+)");
-      const modelNameMatch = actualUrl.match(regex);
-      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
-
-
-      try {
-        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
-        const apiKeyParam = urlObject.searchParams.get('key');
-        if (apiKeyParam) {
-          apiKeyIsNull = false;
-        }
-      } catch (e) {
-        // Continue checks even if URL parsing fails
-      }
-
-      if (apiKeyIsNull && effectiveOptions.headers) {
-        const h = new Headers(effectiveOptions.headers);
-        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
-        if (apiKeyHeaderValue) {
-          apiKeyIsNull = false;
-          return originalFetch.apply(window, fetchCallArgs);
-        }
-      }
-
-      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
-        try {
-          const bodyData = JSON.parse(bodyForApiKeyCheck);
-          if (bodyData && bodyData.apiKey) {
-            apiKeyIsNull = false;
-            return originalFetch.apply(window, fetchCallArgs);
-          }
-        } catch (e) {
-          // Ignore JSON parsing errors
-        }
-      }
-
-      if(apiKeyIsNull) {
-        const promiseId = nextPromiseId++;
-        const promise = new Promise((resolve) => {
-          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
-            delete pendingFetchResolvers[promiseId];
-            resolve(resolvedResponse);
-          };
-        });
-
-        let serializedBodyForPostMessage;
-        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
-            serializedBodyForPostMessage = bodyForPostMessage;
-        } else if (bodyForPostMessage instanceof ReadableStream) {
-            serializedBodyForPostMessage = null;
-        } else {
-            try {
-                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
-            } catch (e) {
-                serializedBodyForPostMessage = null;
-            }
-        }
-
-        const messageOptions = {
-            method: effectiveOptions.method,
-            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
-            body: serializedBodyForPostMessage
-        };
-
-        window.parent.postMessage({
-          type: 'requestFetch',
-          url: actualUrl,
-          modelName: modelName,
-          options: messageOptions,
-          promiseId: promiseId,
-        }, '*');
-
-        return promise;
-      }
-      return originalFetch.apply(window, fetchCallArgs);
-    }
-    return originalFetch.apply(window, fetchCallArgs);
-  };
-
-  window.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'resolveFetch') {
-      const { promiseId, response } = event.data;
-      if (pendingFetchResolvers[promiseId]) {
-        try {
-          const reconstructedResponse = new Response(response.body, {
-            status: response.status,
-            statusText: response.statusText,
-            headers: new Headers(response.headers),
-          });
-          pendingFetchResolvers[promiseId](reconstructedResponse);
-        } catch (error) {
-          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
-        }
-      }
-    }
-  });
-
-}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
-  const OVERLAY_SELECTOR =
-    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
-
-  function isVisibleOverlay(element) {
-    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
-      return false;
-    }
-    if (window.getComputedStyle(element).visibility === 'hidden') {
-      return false;
-    }
-    for (let cur = element; cur; cur = cur.parentElement) {
-      if (window.getComputedStyle(cur).display === 'none') {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  function hasOpenOverlay() {
-    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
-    for (let i = 0; i < candidates.length; i++) {
-      if (isVisibleOverlay(candidates[i])) {
-        return true;
-      }
-    }
-    try {
-      if (document.querySelector('[popover]:popover-open')) {
-        return true;
-      }
-    } catch (e) {
-      // Ignore engines that do not support :popover-open.
-    }
-    return false;
-  }
-
-  function isNonEmptySearchInput(target) {
-    return (
-      Boolean(target) &&
-      target.tagName === 'INPUT' &&
-      typeof target.type === 'string' &&
-      target.type.toLowerCase() === 'search' &&
-      typeof target.value === 'string' &&
-      target.value.length > 0
-    );
-  }
-
-  function shouldIgnoreEscape(event) {
-    return (
-      event.key !== 'Escape' ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.isComposing ||
-      event.repeat ||
-      event.keyCode === 229 ||
-      isNonEmptySearchInput(event.target)
-    );
-  }
-
-  let shouldIgnoreCaptureState = false;
-
-  window.addEventListener(
-    'keydown',
-    function(event) {
-      if (event.key === 'Escape') {
-        shouldIgnoreCaptureState =
-          hasOpenOverlay() || isNonEmptySearchInput(event.target);
-      }
-    },
-    {capture: true},
-  );
-
-  window.addEventListener('keydown', function(event) {
-    if (
-      shouldIgnoreEscape(event) ||
-      event.defaultPrevented ||
-      shouldIgnoreCaptureState
-    ) {
-      return;
-    }
-    const wasBlockedOnCapture = shouldIgnoreCaptureState;
-    queueMicrotask(function() {
-      if (event.defaultPrevented || wasBlockedOnCapture) {
-        return;
-      }
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({'type': 'escapeKey'}, '*');
-      }
-    });
-  });
-})();</script><script data-bard-client-injected="true">(function() {
-  function normalizeSlug(str) {
-    try {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^p{L}p{N}s_-]/gu, '')
-        .replace(/s+/g, '-');
-    } catch (e) {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9s_-]/g, '')
-        .replace(/s+/g, '-');
-    }
-  }
-
-  function findTargetElement(hash) {
-    if (!hash || hash === '#') {
-      return null;
-    }
-    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
-    let decodedId = rawId;
-    try {
-      decodedId = decodeURIComponent(rawId);
-    } catch (e) {
-      // Ignore URI malformed errors.
-    }
-
-    // 1. Direct ID match (raw and decoded).
-    let target = document.getElementById(rawId) || document.getElementById(decodedId);
-    if (target) {
-      return target;
-    }
-
-    // 2. Name attribute match (<a name="...">).
-    try {
-      if (typeof CSS !== 'undefined' && CSS.escape) {
-        target =
-          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
-          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
-      } else {
-        const namedElements = document.getElementsByName(rawId);
-        if (namedElements && namedElements.length > 0) {
-          return namedElements[0];
-        }
-      }
-    } catch (e) {
-      // Ignore querySelector syntax errors.
-    }
-    if (target) {
-      return target;
-    }
-
-    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
-    const targetSlug = normalizeSlug(decodedId);
-    if (targetSlug) {
-      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
-        if (normalizeSlug(heading.textContent || '') === targetSlug) {
-          return heading;
-        }
-      }
-    }
-
-    return null;
-  }
-
-  document.addEventListener('click', function(event) {
-    const target = event.target;
-    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
-    if (!anchor) {
-      return;
-    }
-
-    const href = anchor.getAttribute('href');
-    if (
-      !href ||
-      href.trim().toLowerCase().startsWith('javascript:') ||
-      anchor.hasAttribute('download')
-    ) {
-      return;
-    }
-
-    // Check if the link is an in-page hash / anchor link.
-    if (href.startsWith('#')) {
-      event.preventDefault();
-      const targetElement = findTargetElement(href);
-      if (targetElement) {
-        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-      }
-      return;
-    }
-
-    // Check if the URL has the same origin/pathname but with a hash.
-    try {
-      const url = new URL(anchor.href, window.location.href);
-      if (
-        url.hash &&
-        url.origin === window.location.origin &&
-        url.pathname === window.location.pathname
-      ) {
-        event.preventDefault();
-        const targetElement = findTargetElement(url.hash);
-        if (targetElement) {
-          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-        }
-        return;
-      }
-    } catch (e) {
-      // Fall through if URL parsing fails.
-    }
-
-    // For all external or full navigation links, prevent iframe-level navigation
-    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
-    // safely in a new tab/window.
-    if (anchor.target !== '_blank') {
-      event.preventDefault();
-      window.open(anchor.href, '_blank', 'noopener,noreferrer');
-    }
-  }, {capture: true});
-})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const originalConsoleLog = console.log;
-  const originalConsoleError = console.error;
-
-    /**
-   * Normalizes an error event or a promise rejection reason into a structured error object.
-   * @param {*} errorEventOrReason The error object or reason.
-   * @return {object} Structured error data { message, name, stack }.
-   */
-  function getErrorObject(errorEventOrReason) {
-    if (errorEventOrReason instanceof Error) {
-      return {
-        message: errorEventOrReason.message,
-        name: errorEventOrReason.name,
-        stack: errorEventOrReason.stack,
-      };
-    }
-    // Fallback for non-Error objects.
-    try {
-      return {
-        message: JSON.stringify(errorEventOrReason),
-        name: 'UnknownErrorType',
-        stack: null,
-      };
-    } catch (e) {
-      return {
-        message: String(errorEventOrReason),
-        name: 'UnknownErrorTypeNonStringifiable',
-        stack: null,
-      };
-    }
-  }
-
-  /**
-   * Converts an array of arguments (from log/error) into a single string.
-   * Handles Error objects specially to include their message and stack.
-   * @param {Array<*>} args - Arguments passed to console methods.
-   * @return {string} A string representation of the arguments.
-   */
-  function stringifyArgs(args) {
-    return args
-      .map((arg) => {
-        if (arg instanceof Error) {
-          const {message, stack} = arg;
-          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
-        }
-        if (typeof arg === 'object' && arg !== null) {
-          try {
-            return JSON.stringify(arg);
-          } catch (error) {
-            return '[Circular Object]';
-          }
-        } else {
-          return String(arg);
-        }
-      })
-      .join(' ');
-  }
-
-  console.log = function(...args) {
-    const logString = stringifyArgs(args);
-    window.parent.postMessage({ type: 'log', message: logString }, '*');
-    originalConsoleLog.apply(console, args);
-  };
-
-  console.error = function(...args) {
-    let errorData;
-    if (args.length > 0 && args[0] instanceof Error) {
-      const err = args[0];
-      // If the first arg is an Error, capture its details.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        ...getErrorObject(err),
-        rawArgsString: stringifyArgs(args.slice(1)),
-        timestamp: new Date().toISOString(),
-      };
-    } else {
-      // If not an Error object, treat all args as a general error message.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        message: stringifyArgs(args),
-        name: 'ConsoleLoggedError',
-        stack: null,
-        timestamp: new Date().toISOString(),
-      };
-    }
-    window.parent.postMessage(errorData, '*');
-    originalConsoleError.apply(console, args);
-  };
-
-  // Listen for global unhandled synchronous errors.
-  window.addEventListener('error', function(event) {
-    const errorDetails = event.error ? getErrorObject(event.error) : {
-      message: event.message,
-      name: 'GlobalError',
-      stack: null,
-      filename: event.filename,
-      lineno: event.lineno,
-      colno: event.colno,
-    };
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'global',
-      ...errorDetails,
-      message: errorDetails.message || event.message,
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-  // Listen for unhandled promise rejections (asynchronous errors).
-  window.addEventListener('unhandledrejection', function(event) {
-    const errorDetails = getErrorObject(event.reason);
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'unhandledrejection',
-      ...errorDetails,
-      message: errorDetails.message || 'Unhandled Promise Rejection',
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-})();</script>
+<html lang="kk" class="dark">
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -772,7 +9,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -865,7 +102,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
     }
   </style>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, system-ui, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.-right-2\.5{right:-0.625rem}.-top-1\.5{top:-0.375rem}.bottom-0{bottom:0px}.left-0{left:0px}.left-1\/2{left:50%}.top-16{top:4rem}.z-10{z-index:10}.z-20{z-index:20}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mt-0\.5{margin-top:0.125rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.aspect-video{aspect-ratio:16 / 9}.h-11{height:2.75rem}.h-2\.5{height:0.625rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-8{height:2rem}.h-\[100dvh\]{height:100dvh}.h-\[2px\]{height:2px}.h-full{height:100%}.h-1\.5{height:0.375rem}.max-h-32{max-height:8rem}.max-h-\[92dvh\]{max-height:92dvh}.min-h-0{min-height:0px}.w-11{width:2.75rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-8{width:2rem}.w-full{width:100%}.w-6{width:1.5rem}.min-w-0{min-width:0px}.min-w-\[16px\]{min-width:16px}.max-w-\[460px\]{max-width:460px}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-x-\[1px\]{--tw-translate-x:1px;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.resize-none{resize:none}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3\.5{gap:0.875rem}.gap-3{gap:0.75rem}.gap-2\.5{gap:0.625rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.whitespace-pre-line{white-space:pre-line}.whitespace-pre-wrap{white-space:pre-wrap}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.rounded-t-3xl{border-top-left-radius:1.5rem;border-top-right-radius:1.5rem}.border{border-width:1px}.border-0{border-width:0px}.border-t{border-top-width:1px}.border-\[\#9C80F7\]\/25{border-color:rgb(156 128 247 / 0.25)}.border-\[\#9C80F7\]\/35{border-color:rgb(156 128 247 / 0.35)}.border-\[\#9C80F7\]\/45{border-color:rgb(156 128 247 / 0.45)}.border-\[\#EF4444\]\/30{border-color:rgb(239 68 68 / 0.3)}.border-amber-500\/30{border-color:rgb(245 158 11 / 0.3)}.border-white\/\[0\.06\]{border-color:rgb(255 255 255 / 0.06)}.border-\[\#22C55E\]{--tw-border-opacity:1;border-color:rgb(34 197 94 / var(--tw-border-opacity, 1))}.border-\[\#22C55E\]\/40{border-color:rgb(34 197 94 / 0.4)}.border-red-500\/30{border-color:rgb(239 68 68 / 0.3)}.bg-\[\#0E0E12\]{--tw-bg-opacity:1;background-color:rgb(14 14 18 / var(--tw-bg-opacity, 1))}.bg-\[\#16161D\]{--tw-bg-opacity:1;background-color:rgb(22 22 29 / var(--tw-bg-opacity, 1))}.bg-\[\#9C80F7\]{--tw-bg-opacity:1;background-color:rgb(156 128 247 / var(--tw-bg-opacity, 1))}.bg-\[\#9C80F7\]\/15{background-color:rgb(156 128 247 / 0.15)}.bg-\[\#EF4444\]{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.bg-\[\#EF4444\]\/10{background-color:rgb(239 68 68 / 0.1)}.bg-\[\#EF4444\]\/15{background-color:rgb(239 68 68 / 0.15)}.bg-amber-500\/15{background-color:rgb(245 158 11 / 0.15)}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0 / var(--tw-bg-opacity, 1))}.bg-black\/60{background-color:rgb(0 0 0 / 0.6)}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-black\/95{background-color:rgb(0 0 0 / 0.95)}.bg-transparent{background-color:transparent}.bg-\[\#22C55E\]{--tw-bg-opacity:1;background-color:rgb(34 197 94 / var(--tw-bg-opacity, 1))}.bg-\[\#22C55E\]\/15{background-color:rgb(34 197 94 / 0.15)}.bg-red-500\/15{background-color:rgb(239 68 68 / 0.15)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-\[\#9C80F7\]{--tw-gradient-from:#9C80F7 var(--tw-gradient-from-position);--tw-gradient-to:rgb(156 128 247 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-\[\#6D4CEB\]{--tw-gradient-to:#6D4CEB var(--tw-gradient-to-position)}.to-\[\#C4B5FD\]{--tw-gradient-to:#C4B5FD var(--tw-gradient-to-position)}.p-0{padding:0px}.p-1{padding:0.25rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.pb-2{padding-bottom:0.5rem}.pb-3{padding-bottom:0.75rem}.pb-6{padding-bottom:1.5rem}.pt-1{padding-top:0.25rem}.pt-1\.5{padding-top:0.375rem}.pt-2{padding-top:0.5rem}.pt-2\.5{padding-top:0.625rem}.text-left{text-align:left}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[17px\]{font-size:17px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-\[\#22C55E\]{--tw-text-opacity:1;color:rgb(34 197 94 / var(--tw-text-opacity, 1))}.text-\[\#64748B\]{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-\[\#94A3B8\]{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-\[\#9C80F7\]{--tw-text-opacity:1;color:rgb(156 128 247 / var(--tw-text-opacity, 1))}.text-\[\#EF4444\]{--tw-text-opacity:1;color:rgb(239 68 68 / var(--tw-text-opacity, 1))}.text-\[\#F8FAFC\]{--tw-text-opacity:1;color:rgb(248 250 252 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-black{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.text-red-300{--tw-text-opacity:1;color:rgb(252 165 165 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-white\/90{color:rgb(255 255 255 / 0.9)}.text-\[\#4ADE80\]{--tw-text-opacity:1;color:rgb(74 222 128 / var(--tw-text-opacity, 1))}.text-red-400{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-slate-600::placeholder{--tw-placeholder-opacity:1;color:rgb(71 85 105 / var(--tw-placeholder-opacity, 1))}.opacity-95{opacity:0.95}.opacity-45{opacity:0.45}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[\#9C80F7\]\/25{--tw-shadow-color:rgb(156 128 247 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-xl{--tw-backdrop-blur:blur(24px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.duration-500{transition-duration:500ms}.selection\:bg-\[\#9C80F7\]\/30 *::selection{background-color:rgb(156 128 247 / 0.3)}.selection\:bg-\[\#9C80F7\]\/30::selection{background-color:rgb(156 128 247 / 0.3)}.hover\:bg-\[\#16161D\]:hover{--tw-bg-opacity:1;background-color:rgb(22 22 29 / var(--tw-bg-opacity, 1))}.hover\:bg-\[\#1F1F29\]:hover{--tw-bg-opacity:1;background-color:rgb(31 31 41 / var(--tw-bg-opacity, 1))}.hover\:bg-\[\#22222D\]:hover{--tw-bg-opacity:1;background-color:rgb(34 34 45 / var(--tw-bg-opacity, 1))}.hover\:bg-\[\#8262F0\]:hover{--tw-bg-opacity:1;background-color:rgb(130 98 240 / var(--tw-bg-opacity, 1))}.hover\:bg-\[\#9C80F7\]\/25:hover{background-color:rgb(156 128 247 / 0.25)}.hover\:bg-\[\#EF4444\]\/10:hover{background-color:rgb(239 68 68 / 0.1)}.hover\:bg-\[\#EF4444\]\/20:hover{background-color:rgb(239 68 68 / 0.2)}.hover\:bg-red-500\/25:hover{background-color:rgb(239 68 68 / 0.25)}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:border-\[\#9C80F7\]:focus{--tw-border-opacity:1;border-color:rgb(156 128 247 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-90:active{--tw-scale-x:.9;--tw-scale-y:.9;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.98\]:active{--tw-scale-x:0.98;--tw-scale-y:0.98;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.985\]:active{--tw-scale-x:0.985;--tw-scale-y:0.985;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:items-center{align-items:center}.sm\:rounded-3xl{border-radius:1.5rem}.sm\:border-x{border-left-width:1px;border-right-width:1px}.sm\:border-white\/\[0\.08\]{border-color:rgb(255 255 255 / 0.08)}.sm\:p-4{padding:1rem}}</style></head>
+</head>
 <body class="bg-black text-[#F8FAFC] antialiased selection:bg-[#9C80F7]/30">
 
   <!-- Mobile-First App Shell -->
@@ -885,23 +122,19 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </div>
         </div>
 
-        <!-- Daily Goal Pill & +Қосу -->
+        <!-- Daily Goal Pill -->
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btn-goal-pill" class="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#0E0E12] hairline text-xs font-bold text-white hover:bg-[#16161D] active:scale-95 transition overflow-hidden" title="Күндік мақсат">
+          <button id="btn-goal-pill" class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0E0E12] hairline text-xs font-bold text-white hover:bg-[#16161D] active:scale-95 transition overflow-hidden" title="Күндік мақсат">
             <span id="goal-flame" class="text-sm leading-none">🔥</span>
-            <span id="goal-text" class="tabular-nums">1 / 15</span>
-            <div id="goal-mini-bar" class="absolute bottom-0 left-0 h-[2px] bg-[#9C80F7] transition-all duration-300" style="width: 7%;"></div>
-          </button>
-
-          <button id="btn-open-import" class="px-2.5 py-1.5 rounded-full bg-[#9C80F7]/15 border border-[#9C80F7]/35 text-[#9C80F7] text-xs font-bold hover:bg-[#9C80F7]/25 active:scale-95 transition">
-            + Қосу
+            <span id="goal-text" class="tabular-nums">0 / 15</span>
+            <div id="goal-mini-bar" class="absolute bottom-0 left-0 h-[2px] bg-[#9C80F7] transition-all duration-300" style="width: 0%;"></div>
           </button>
         </div>
       </div>
 
       <!-- Compact Subject Filter Bar + Mode Toggle -->
       <div class="flex items-center gap-1.5">
-        <div id="subject-pills" class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"><button class="shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#9C80F7] text-black transition active:scale-95">Барлығы (40)</button><button class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0E0E12] hairline text-[#94A3B8] hover:text-white transition active:scale-95">География</button></div>
+        <div id="subject-pills" class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
         <button id="btn-mode-toggle" class="shrink-0 w-8 h-8 rounded-full bg-[#0E0E12] hairline flex items-center justify-center text-sm hover:bg-[#16161D] active:scale-90 transition" title="Рандом / Ретімен">
           <span id="mode-icon">🎲</span>
         </button>
@@ -909,10 +142,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     </header>
 
     <!-- ===================== TAB 1: FEED ===================== -->
-    <main id="view-feed" class="flex-1 flex-col min-h-0 relative overflow-hidden hidden">
+    <main id="view-feed" class="flex-1 flex flex-col min-h-0 relative overflow-hidden">
       <div id="feed-scroll" class="flex-1 overflow-y-auto no-scrollbar px-3.5 py-3 flex flex-col">
 
-        <!-- Empty State (e.g., when drilling mistakes with 0 mistakes) -->
+        <!-- Empty State -->
         <div id="feed-empty" class="hidden flex-1 flex flex-col items-center justify-center text-center p-6 space-y-3">
           <div class="text-4xl">🎉</div>
           <div id="feed-empty-title" class="text-base font-extrabold text-white">Сұрақтар табылмады</div>
@@ -925,13 +158,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <!-- Main Interactive Question Card -->
         <div id="question-card" class="flex-1 flex flex-col justify-between gap-3.5 pb-2 anim-slide-up">
 
-          <!-- TOP SECTION: Meta + Context + Visual Slide + Question Text -->
+          <!-- TOP SECTION -->
           <div class="space-y-3">
             <!-- Meta Row -->
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 flex-wrap min-w-0">
                 <span id="q-subject" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#9C80F7]/15 text-[#9C80F7] border border-[#9C80F7]/25">География</span>
-                <span id="q-number" class="px-2 py-1 rounded-full text-[11px] font-bold bg-[#16161D] text-white/90">#3 (2/40)</span>
+                <span id="q-number" class="px-2 py-1 rounded-full text-[11px] font-bold bg-[#16161D] text-white/90">#1</span>
                 <span id="q-type-badge" class="px-2 py-1 rounded-full text-[10px] font-semibold bg-[#0E0E12] hairline text-[#94A3B8]">1 жауап</span>
               </div>
 
@@ -940,7 +173,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               </button>
             </div>
 
-            <!-- Collapsible Text Context (if question has contextText) -->
+            <!-- Collapsible Text Context -->
             <div id="context-box" class="hidden rounded-2xl bg-[#0E0E12] hairline overflow-hidden">
               <button id="btn-toggle-context" class="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-bold text-[#9C80F7] hover:bg-[#16161D] transition">
                 <span>📄 Контекстті оқу</span>
@@ -949,38 +182,26 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               <div id="context-text-body" class="hidden px-3.5 pb-3 pt-1 text-xs leading-relaxed text-slate-300 border-t border-white/[0.06] whitespace-pre-line"></div>
             </div>
 
-            <!-- Top Video Slot (Used immediately for map/chart questions hasImage: true) -->
+            <!-- Top Video Slot (for visual/map questions) -->
             <div id="video-slot-top" class="hidden space-y-1.5"></div>
 
             <!-- Question Text Block -->
             <div class="p-4 rounded-2xl bg-[#0E0E12] hairline space-y-2">
               <div id="q-topic-row" class="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#94A3B8]">
-                <span id="q-topic" class="truncate">Картаның математикалық негіздері</span>
-                <span id="q-time-pill" class="shrink-0 font-mono text-[10px] px-2 py-0.5 rounded-md bg-black/60 text-slate-400">05:09–06:04</span>
+                <span id="q-topic" class="truncate">Тақырып</span>
+                <span id="q-time-pill" class="shrink-0 font-mono text-[10px] px-2 py-0.5 rounded-md bg-black/60 text-slate-400">00:00</span>
               </div>
-              <h1 id="q-text" class="text-[17px] leading-snug font-extrabold text-white">Тақырыптық картаның математикалық негіздерінің бірі</h1>
-              <div id="q-author" class="text-[11px] text-[#64748B] font-medium">Нұрболат ағай • JUZ40</div>
+              <h1 id="q-text" class="text-[17px] leading-snug font-extrabold text-white">Жүктелуде...</h1>
+              <div id="q-author" class="text-[11px] text-[#64748B] font-medium"></div>
             </div>
           </div>
 
-          <!-- BOTTOM SECTION: Options + Submit + Feedback + Video Explanation -->
+          <!-- BOTTOM SECTION -->
           <div class="space-y-3">
-            <!-- Options Container (Single / Multi / Matching rendered dynamically) -->
-            <div id="options-container" class="space-y-2"><button data-letter="A" class="option-btn w-full px-3.5 py-3 rounded-2xl bg-[#0E0E12] hairline hover:bg-[#16161D] text-left flex items-center gap-3 active:scale-[0.985] transition">
-            <span class="opt-letter w-8 h-8 rounded-xl bg-[#16161D] text-[#9C80F7] font-black text-xs flex items-center justify-center shrink-0">A</span>
-            <span class="text-sm font-semibold text-white leading-snug flex-1">картографиялық тор</span>
-          </button><button data-letter="B" class="option-btn w-full px-3.5 py-3 rounded-2xl bg-[#0E0E12] hairline hover:bg-[#16161D] text-left flex items-center gap-3 active:scale-[0.985] transition">
-            <span class="opt-letter w-8 h-8 rounded-xl bg-[#16161D] text-[#9C80F7] font-black text-xs flex items-center justify-center shrink-0">B</span>
-            <span class="text-sm font-semibold text-white leading-snug flex-1">геодезиялық деректер</span>
-          </button><button data-letter="C" class="option-btn w-full px-3.5 py-3 rounded-2xl bg-[#0E0E12] hairline hover:bg-[#16161D] text-left flex items-center gap-3 active:scale-[0.985] transition">
-            <span class="opt-letter w-8 h-8 rounded-xl bg-[#16161D] text-[#9C80F7] font-black text-xs flex items-center justify-center shrink-0">C</span>
-            <span class="text-sm font-semibold text-white leading-snug flex-1">ендік пен бойлық</span>
-          </button><button data-letter="D" class="option-btn w-full px-3.5 py-3 rounded-2xl bg-[#0E0E12] hairline hover:bg-[#16161D] text-left flex items-center gap-3 active:scale-[0.985] transition">
-            <span class="opt-letter w-8 h-8 rounded-xl bg-[#16161D] text-[#9C80F7] font-black text-xs flex items-center justify-center shrink-0">D</span>
-            <span class="text-sm font-semibold text-white leading-snug flex-1">шартты белгілер</span>
-          </button></div>
+            <!-- Options Container -->
+            <div id="options-container" class="space-y-2"></div>
 
-            <!-- Check Answer Button (Visible for Multi-choice & Matching before submit) -->
+            <!-- Check Answer Button (Multi / Match) -->
             <button id="btn-check-answer" class="hidden w-full py-3.5 rounded-2xl bg-[#9C80F7] hover:bg-[#8262F0] text-black font-extrabold text-sm accent-glow active:scale-[0.98] transition">
               Жауапты тексеру
             </button>
@@ -990,21 +211,23 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               Жауапты білмеймін — талдауды көру
             </button>
 
-            <!-- Feedback Banner + Video Explanation (Hidden until answered/revealed) -->
+            <!-- Feedback Banner + Explanation + Video -->
             <div id="feedback-area" class="space-y-3 anim-pop hidden">
-              <div id="feedback-banner" class="px-3.5 py-3 rounded-2xl text-sm font-bold flex items-center justify-between gap-2 border bg-[#22C55E]/15 border-[#22C55E]/40 text-[#4ADE80]">
-                <span id="feedback-text">Дұрыс! 🔥</span>
-                <span id="feedback-badge" class="text-xs font-extrabold opacity-95 shrink-0">Жауап: B</span>
+              <div id="feedback-banner" class="px-3.5 py-3 rounded-2xl text-sm font-bold flex items-center justify-between gap-2 border">
+                <span id="feedback-text"></span>
+                <span id="feedback-badge" class="text-xs font-extrabold opacity-95 shrink-0"></span>
               </div>
 
-              <!-- Bottom Video Slot (Used for standard text questions AFTER answering) -->
+              <div id="feedback-explanation" class="hidden px-3.5 py-2.5 rounded-2xl bg-[#0E0E12] hairline text-xs leading-relaxed text-slate-300"></div>
+
+              <!-- Bottom Video Slot -->
               <div id="video-slot-bottom" class="hidden"></div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Fixed Thumb-Friendly Action Bar (Zero vertical swipe conflicts) -->
+      <!-- Fixed Thumb-Friendly Action Bar -->
       <div id="feed-action-bar" class="shrink-0 z-10 bg-black/95 backdrop-blur-xl hairline-t px-3.5 py-2.5 flex items-center gap-2">
         <button id="btn-prev-bar" class="w-11 h-11 rounded-2xl bg-[#0E0E12] hairline text-white font-bold text-base flex items-center justify-center hover:bg-[#16161D] active:scale-95 transition shrink-0" title="Алдыңғы сұрақ">
           ←
@@ -1031,10 +254,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     </main>
 
     <!-- ===================== TAB 3: PROGRESS ===================== -->
-    <main id="view-progress" class="flex-1 flex-col min-h-0 overflow-y-auto no-scrollbar p-4 space-y-4 flex">
+    <main id="view-progress" class="hidden flex-1 flex-col min-h-0 overflow-y-auto no-scrollbar p-4 space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-lg font-black text-white">Прогресс</h2>
-        <span id="prog-streak-pill" class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-xs font-bold">🔥 1 қатар</span>
+        <span id="prog-streak-pill" class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-xs font-bold">🔥 0 қатар</span>
       </div>
 
       <!-- Daily Goal Card -->
@@ -1042,23 +265,23 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <div class="flex items-center justify-between">
           <div>
             <div class="text-xs font-semibold text-[#94A3B8]">Күндік мақсат</div>
-            <div id="prog-daily-title" class="text-lg font-black text-white mt-0.5">1 / 15 сұрақ</div>
+            <div id="prog-daily-title" class="text-lg font-black text-white mt-0.5">0 / 15 сұрақ</div>
           </div>
-          <div id="prog-daily-pct" class="text-xl font-black text-[#9C80F7]">7%</div>
+          <div id="prog-daily-pct" class="text-xl font-black text-[#9C80F7]">0%</div>
         </div>
         <div class="w-full h-2.5 rounded-full bg-[#16161D] overflow-hidden">
-          <div id="prog-daily-bar" class="h-full rounded-full bg-gradient-to-r from-[#9C80F7] to-[#C4B5FD] transition-all duration-500" style="width: 7%;"></div>
+          <div id="prog-daily-bar" class="h-full rounded-full bg-gradient-to-r from-[#9C80F7] to-[#C4B5FD] transition-all duration-500" style="width: 0%;"></div>
         </div>
       </div>
 
       <!-- Stats Grid -->
       <div class="grid grid-cols-3 gap-2">
         <div class="p-3 rounded-2xl bg-[#0E0E12] hairline text-center">
-          <div id="stat-solved" class="text-lg font-black text-white">1</div>
+          <div id="stat-solved" class="text-lg font-black text-white">0</div>
           <div class="text-[10px] font-semibold text-[#94A3B8] mt-0.5">Шешілді</div>
         </div>
         <div class="p-3 rounded-2xl bg-[#0E0E12] hairline text-center">
-          <div id="stat-accuracy" class="text-lg font-black text-[#22C55E]">100%</div>
+          <div id="stat-accuracy" class="text-lg font-black text-[#22C55E]">0%</div>
           <div class="text-[10px] font-semibold text-[#94A3B8] mt-0.5">Дәлдік</div>
         </div>
         <div class="p-3 rounded-2xl bg-[#0E0E12] hairline text-center">
@@ -1068,400 +291,40 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       </div>
 
       <!-- Subject Breakdown -->
-      <div id="subject-stats-list" class="space-y-2"><div class="p-3 rounded-2xl bg-[#0E0E12] hairline space-y-1.5">
-          <div class="flex items-center justify-between text-xs font-bold">
-            <span class="text-white">География</span>
-            <span class="text-[#94A3B8]">1 / 40 (3%)</span>
-          </div>
-          <div class="w-full h-1.5 rounded-full bg-[#16161D] overflow-hidden">
-            <div class="h-full rounded-full bg-[#9C80F7]" style="width:3%"></div>
-          </div>
-        </div></div>
+      <div id="subject-stats-list" class="space-y-2"></div>
 
-      <!-- Action Buttons: Mistakes Drill + Export HTML for Netlify -->
-      <div class="space-y-2">
-        <button id="btn-drill-mistakes" class="w-full py-3 rounded-2xl bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444] font-bold text-xs hover:bg-[#EF4444]/20 active:scale-[0.98] transition">
-          🎯 Қателермен жұмыс істеу
-        </button>
-
-        <button id="btn-export-html" class="w-full py-3 rounded-2xl bg-[#9C80F7] hover:bg-[#8262F0] text-black font-extrabold text-xs accent-glow active:scale-[0.98] transition">
-          ⬇ Netlify үшін HTML жүктеу
-        </button>
-      </div>
+      <!-- Mistakes Drill -->
+      <button id="btn-drill-mistakes" class="w-full py-3 rounded-2xl bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444] font-bold text-xs hover:bg-[#EF4444]/20 active:scale-[0.98] transition">
+        🎯 Қателермен жұмыс істеу
+      </button>
 
       <!-- Full Clickable Question List -->
-      <div class="space-y-2 pt-1 pb-6">
+      <div class="space-y-2 pt-1">
         <div class="flex items-center justify-between">
           <h3 class="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">Барлық сұрақтар</h3>
-          <span id="prog-total-q" class="text-xs font-semibold text-[#94A3B8]">40 сұрақ</span>
+          <span id="prog-total-q" class="text-xs font-semibold text-[#94A3B8]">0 сұрақ</span>
         </div>
-        <div id="all-questions-list" class="space-y-1.5"><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-[#22C55E] font-black">✓</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#1 Анықтамалық мәліметтер</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 03:43</div>
-            </div>
+        <div id="all-questions-list" class="space-y-1.5"></div>
+      </div>
+
+      <!-- Reset Progress -->
+      <div class="pt-2 pb-6 hairline-t">
+        <button id="btn-reset-init" class="w-full py-2.5 rounded-xl bg-[#0E0E12] hairline text-xs font-bold text-[#EF4444] hover:bg-[#EF4444]/10 transition">
+          Прогрессті тазалау
+        </button>
+        <div id="reset-confirm-box" class="hidden p-3 rounded-xl bg-[#EF4444]/10 border border-[#EF4444]/30 space-y-2 anim-pop">
+          <p class="text-xs text-red-300 font-semibold text-center">Барлық жауаптар мен күндік мақсат өшірілсін бе?</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-reset-cancel" class="py-2 rounded-lg bg-[#16161D] text-white text-xs font-bold">Жоқ</button>
+            <button id="btn-reset-confirm" class="py-2 rounded-lg bg-[#EF4444] text-white text-xs font-bold">Иә, тазалау</button>
           </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#2 Зерттеу нәтижелерін ұсыну</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 04:22</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#3 Картаның математикалық негіздері</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 05:09</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#4 Сандық карталар</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 06:05</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#5 Тұрақты даму тұжырымдамасы</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 07:27</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#6 Климаттық белдеулер</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 09:58</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#7 Өзен сағасы (Эстуарий)</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 13:02</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#8 Биосфера заттары</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 15:01</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#9 Зоналылық заңдылығы</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 18:05</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#10 Суды үнемдеу технологиясы</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 20:09</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#11 Тіл топтары</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 22:18</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#12 Қазақстан халқы Ассамблеясы</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 23:04</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#13 Халық санының өсуі</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 23:45</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#14 Депопуляция</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 24:38</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#15 Қара металлургия</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 28:01</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#16 Теміржол көлігі</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 29:42</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#17 Жас-жыныстық пирамида</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 32:01</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0">🗺 →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#18 Жанартау құрылымы</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 34:13</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0">🗺 →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#19 ЖІӨ құрылымы</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 35:50</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#20 Қазақстан өзендері</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 38:32</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0">🗺 →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#21 Тундра өсімдіктері</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 40:01</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0">🗺 →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#22 Аграрлы-шикізатты елдер</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 42:42</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#23 Қазақстан облыстары</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 44:46</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0">🗺 →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#24 Экономикалық одақтар</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 45:21</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#25 Нарық жағдайы</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 47:33</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#26 Ұлыбритания географиясы</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 48:27</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#27 Ұлыбритания мұнай өндірісі</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 48:49</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#28 Ұлыбритания тарихи аумақтары</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 49:22</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#29 Ұлыбритания ауыл шаруашылығы</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 50:14</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#30 Ұлыбритания халықаралық ұйымдары</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 50:57</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#31 Физикалық география салалары</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 52:07</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#32 ГАЖ бағдарламалары</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 53:03</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#33 Түсті металлургия факторлары</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 54:32</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#34 Мұғалжар табиғат зоналары</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 56:16</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0">🗺 →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#35 Туу коэффициенті</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 57:37</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0">🗺 →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#36 Қатпарлықтар мен нысандар</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 58:23</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#37 Шаруашылық салалары</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 01:00:11</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#38 Жел түрлері</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 01:02:14</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#39 Қазақстан кен орындары</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 01:03:47</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button><button class="w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs"><span class="text-slate-600">•</span></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#40 Ұлттық діндер және елдер</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">География • 01:04:43</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0"> →</span>
-        </button></div>
+        </div>
       </div>
     </main>
 
     <!-- ===================== BOTTOM NAVIGATION ===================== -->
     <nav class="shrink-0 z-20 bg-black/95 backdrop-blur-xl hairline-t px-2 pt-1.5 safe-pb grid grid-cols-3 gap-1">
-      <button id="nav-feed" class="flex flex-col items-center justify-center py-1.5 rounded-xl transition active:scale-95 text-[#94A3B8]">
+      <button id="nav-feed" class="flex flex-col items-center justify-center py-1.5 rounded-xl transition active:scale-95 text-[#9C80F7]">
         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path></svg>
         <span class="text-[11px] font-bold mt-0.5">Лента</span>
       </button>
@@ -1474,94 +337,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <span class="text-[11px] font-bold mt-0.5">Сақталған</span>
       </button>
 
-      <button id="nav-progress" class="flex flex-col items-center justify-center py-1.5 rounded-xl hover:text-white transition active:scale-95 text-[#9C80F7]">
+      <button id="nav-progress" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[#94A3B8] hover:text-white transition active:scale-95">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
         <span class="text-[11px] font-bold mt-0.5">Прогресс</span>
       </button>
     </nav>
-
-    <!-- ===================== IMPORT MODAL (+ ҚОСУ) ===================== -->
-    <div id="import-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div class="w-full max-w-[460px] max-h-[92dvh] bg-[#0E0E12] hairline rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl anim-pop">
-        <div class="flex items-center justify-between px-4 py-3.5 hairline-b shrink-0">
-          <div>
-            <h3 class="text-base font-black text-white">+ Видео қосу</h3>
-            <p class="text-[11px] text-[#94A3B8]">YouTube сілтемесі + Google AI Studio JSON</p>
-          </div>
-          <button id="btn-close-modal" class="w-8 h-8 rounded-full bg-[#16161D] text-[#94A3B8] hover:text-white flex items-center justify-center active:scale-90 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-          </button>
-        </div>
-
-        <div class="overflow-y-auto no-scrollbar p-4 space-y-3">
-          <!-- Mode Selector -->
-          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-black hairline">
-            <button id="imp-mode-add" class="py-2 rounded-lg text-xs font-bold bg-[#9C80F7] text-black transition">Жаңа видео қосу</button>
-            <button id="imp-mode-update" class="py-2 rounded-lg text-xs font-bold text-[#94A3B8] hover:text-white transition">Осы видеоны жаңарту</button>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-bold text-[#94A3B8] mb-1">YouTube сілтемесі немесе Video ID</label>
-            <input id="input-yt-url" type="text" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3 py-2.5 rounded-xl bg-black hairline text-sm text-white placeholder-slate-600 focus:outline-none focus:border-[#9C80F7] transition">
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[11px] font-bold text-[#94A3B8] mb-1">Пән</label>
-              <input id="input-subject" type="text" placeholder="Қазақстан тарихы" class="w-full px-3 py-2.5 rounded-xl bg-black hairline text-sm text-white placeholder-slate-600 focus:outline-none focus:border-[#9C80F7] transition">
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-[#94A3B8] mb-1">Мұғалім / Арна</label>
-              <input id="input-author" type="text" placeholder="Нұрболат ағай" class="w-full px-3 py-2.5 rounded-xl bg-black hairline text-sm text-white placeholder-slate-600 focus:outline-none focus:border-[#9C80F7] transition">
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-bold text-[#94A3B8] mb-1">JSON массиві</label>
-            <textarea id="input-json" rows="5" placeholder="[{&quot;q&quot;:1,&quot;question&quot;:&quot;...&quot;,&quot;options&quot;:{&quot;A&quot;:&quot;...&quot;,&quot;B&quot;:&quot;...&quot;},&quot;answer&quot;:&quot;B&quot;,&quot;start&quot;:&quot;03:43&quot;,&quot;end&quot;:&quot;04:21&quot;}]" class="w-full px-3 py-2.5 rounded-xl bg-black hairline text-xs font-mono text-slate-200 placeholder-slate-600 focus:outline-none focus:border-[#9C80F7] transition resize-none"></textarea>
-          </div>
-
-          <div id="import-error" class="hidden px-3 py-2 rounded-xl bg-[#EF4444]/10 border border-[#EF4444]/30 text-xs text-[#EF4444] font-semibold"></div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button id="btn-submit-import" class="py-3 rounded-xl bg-[#9C80F7] hover:bg-[#8262F0] text-black font-extrabold text-xs active:scale-[0.98] transition">
-              Базаға қосу
-            </button>
-            <button id="btn-download-json" class="py-3 rounded-xl bg-[#16161D] hover:bg-[#1F1F29] hairline text-white font-bold text-xs active:scale-[0.98] transition">
-              ⬇ GitHub JSON
-            </button>
-          </div>
-
-          <!-- Collapsible AI Studio Prompt -->
-          <div class="pt-2 hairline-t space-y-2">
-            <button id="btn-toggle-prompt" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-black hairline text-xs font-bold text-[#94A3B8] hover:text-white transition">
-              <span>✨ AI Studio промптын көшіру</span>
-              <svg id="icon-prompt-chevron" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
-            </button>
-            <div id="prompt-collapse" class="hidden space-y-2 anim-pop">
-              <pre id="ai-prompt-text" class="p-2.5 rounded-xl bg-black hairline text-[10px] font-mono text-[#94A3B8] whitespace-pre-wrap max-h-32 overflow-y-auto no-scrollbar"></pre>
-              <button id="btn-copy-prompt" class="w-full py-2 rounded-xl bg-[#16161D] hover:bg-[#22222D] text-white text-xs font-bold active:scale-[0.98] transition">
-                Промптты көшіру 📋
-              </button>
-            </div>
-          </div>
-
-          <!-- Reset Progress (Inline Confirm) -->
-          <div class="pt-2 hairline-t">
-            <button id="btn-reset-init" class="w-full py-2.5 rounded-xl bg-black hairline text-xs font-bold text-[#EF4444] hover:bg-[#EF4444]/10 transition">
-              Прогрессті тазалау
-            </button>
-            <div id="reset-confirm-box" class="hidden p-3 rounded-xl bg-[#EF4444]/10 border border-[#EF4444]/30 space-y-2 anim-pop">
-              <p class="text-xs text-red-300 font-semibold text-center">Барлық жауаптар мен күндік мақсат өшірілсін бе?</p>
-              <div class="grid grid-cols-2 gap-2">
-                <button id="btn-reset-cancel" class="py-2 rounded-lg bg-[#16161D] text-white text-xs font-bold">Жоқ</button>
-                <button id="btn-reset-confirm" class="py-2 rounded-lg bg-[#EF4444] text-white text-xs font-bold">Иә, тазалау</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
 
     <!-- Toast Notification -->
     <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#16161D] border border-[#9C80F7]/45 text-white text-xs font-bold shadow-2xl whitespace-nowrap anim-pop">
@@ -1616,32 +396,17 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       {"q":40,"start":"01:04:43","end":"01:07:30","answer":"1-D, 2-A","topic":"Ұлттық діндер және елдер","question":"Ұлттық дін мен сол дінді ұстанатын ел жататын экономикалық топты сәйкестендіріңіз: 1. иудаизм; 2. индуизм","options":{"A":"жетекші дамушы","B":"Мұнай экспорттаушы","C":"Жалға пәтер беруші","D":"Қоныс аударушы"},"hasImage":false}
     ];
 
-    const AI_STUDIO_PROMPT = `Ты — ассистент для создания базы тестовых вопросов ЕНТ (ҰБТ) из видеоразборов «нұсқа талдау».
-Предмет: [НАПИШИ ПРЕДМЕТ]
-
-Внимательно посмотри видео. Для каждого вопроса на слайде вытащи:
-1. q — номер вопроса.
-2. question — точный текст вопроса со слайда на языке видео.
-3. options — объект с вариантами ответа со слайда ({"A": "...", "B": "...", "C": "...", "D": "..."}).
-4. answer — правильный ответ ("B", "A, B, C" или "1-D, 2-C").
-5. start — таймкод начала объяснения ("MM:SS").
-6. end — таймкод конца объяснения ("MM:SS").
-7. topic — короткое название темы (2–4 слова).
-8. hasImage — true, если есть карта/график/рисунок, иначе false.
-
-Верни СТРОГО валидный JSON-массив без лишнего текста.`;
-
     // =========================================================================
     // 2. APPLICATION STATE & STORAGE KEYS
     // =========================================================================
     const STORAGE_KEYS = {
-      customQuestions: 'ubtok_custom_questions_v2',
       progress: 'ubtok_progress_v2',
       bookmarks: 'ubtok_bookmarks_v2',
       meta: 'ubtok_meta_v2'
     };
 
     const DAILY_GOAL_TARGET = 15;
+    const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
     const state = {
       questions: [],
@@ -1652,13 +417,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       randomMode: true,
       activeTab: 'feed',
       muted: false,
-      importMode: 'add', // 'add' | 'update'
-      // Per-card interactive state
       cardAnswered: false,
       selectedMulti: new Set(),
       selectedMatch: { '1': null, '2': null },
-      // Persisted user data
-      progress: {},     // { [qId]: { status: 'correct' | 'wrong' | 'revealed', at: timestamp } }
+      progress: {},
       bookmarks: new Set(),
       meta: {
         dailyDate: '',
@@ -1668,7 +430,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     };
 
     // =========================================================================
-    // 3. HELPERS (TIME, URL, CLIPBOARD, CONFETTI, TOAST)
+    // 3. HELPERS
     // =========================================================================
     function getTodayStr() {
       const d = new Date();
@@ -1686,29 +448,20 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       return 0;
     }
 
-    function extractYouTubeId(input) {
-      if (!input) return null;
-      const trimmed = input.trim();
-      if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
-      const patterns = [
-        /[?&]v=([a-zA-Z0-9_-]{11})/,
-        /youtu\.be\/([a-zA-Z0-9_-]{11})/,
-        /youtube\.com\/live\/([a-zA-Z0-9_-]{11})/,
-        /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/,
-        /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/
-      ];
-      for (const p of patterns) {
-        const m = trimmed.match(p);
-        if (m && m[1]) return m[1];
-      }
-      return null;
+    function formatSecToTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const rem = s % 60;
+      const pad = n => String(n).padStart(2, '0');
+      return h > 0 ? `${pad(h)}:${pad(m)}:${pad(rem)}` : `${pad(m)}:${pad(rem)}`;
     }
 
-    function detectQuestionType(answerStr, optionsObj) {
+    function detectQuestionType(answerStr, optionsObj, explicitType) {
       const ans = String(answerStr || '').trim().toUpperCase();
       if (/\d\s*-\s*[A-Z]/.test(ans)) return 'match';
       const optKeys = optionsObj ? Object.keys(optionsObj) : [];
-      if (ans.includes(',') || optKeys.length > 4) return 'multi';
+      if (explicitType === 'multiple' || explicitType === 'multi' || ans.includes(',') || optKeys.length > 4) return 'multi';
       return 'single';
     }
 
@@ -1731,12 +484,33 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     function normalizeQuestion(item, defaults = {}) {
       const videoId = item.videoId || defaults.videoId || 'tCtSmB6Zi4o';
       const subject = item.subject || defaults.subject || 'География';
-      const author = item.author || defaults.author || 'Нұрболат ағай • JUZ40';
-      const qNum = Number(item.q) || 1;
+      const author = item.author || defaults.author || (subject === 'География' ? 'Нұрболат ағай • JUZ40' : 'ҰБТ Нұсқа Талдау');
+      const idMatch = typeof item.id === 'string' ? item.id.match(/(\d+)$/) : null;
+      const qNum = Number(item.q) || (idMatch ? Number(idMatch[1]) : (defaults.fallbackIndex || 1));
+
       const startSec = parseTimeToSec(item.start);
       const endSec = Math.max(startSec + 5, parseTimeToSec(item.end));
-      const options = item.options && typeof item.options === 'object' ? item.options : { A: '', B: '', C: '', D: '' };
-      const type = detectQuestionType(item.answer, options);
+
+      // Support both Array ["A text", "B text"] and Object {"A": "...", "B": "..."}
+      let options = { A: '', B: '', C: '', D: '' };
+      if (Array.isArray(item.options)) {
+        options = {};
+        item.options.forEach((optText, i) => {
+          if (LETTERS[i]) options[LETTERS[i]] = String(optText);
+        });
+      } else if (item.options && typeof item.options === 'object') {
+        options = item.options;
+      }
+
+      // Support both "answer": "B" and "correct": [1]
+      let answerStr = '';
+      if (item.answer !== undefined && item.answer !== null && String(item.answer).trim() !== '') {
+        answerStr = String(item.answer).trim().toUpperCase();
+      } else if (Array.isArray(item.correct)) {
+        answerStr = item.correct.map(idx => LETTERS[Number(idx)]).filter(Boolean).join(', ');
+      }
+
+      const type = detectQuestionType(answerStr, options, item.type);
 
       return {
         id: item.id || `${videoId}_q${qNum}`,
@@ -1744,14 +518,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         videoId,
         subject,
         author,
-        topic: item.topic || `Сұрақ #${qNum}`,
+        topic: item.topic || '',
         question: item.question || item.topic || `Сұрақ #${qNum}`,
-        contextText: item.contextText || '',
+        contextText: item.contextText || item.context || '',
+        explanation: item.explanation || '',
         options,
-        answer: String(item.answer || '').trim().toUpperCase(),
+        answer: answerStr,
         type,
-        start: item.start || '00:00',
-        end: item.end || '00:30',
+        start: formatSecToTime(startSec),
+        end: formatSecToTime(endSec),
         startSec,
         endSec,
         hasImage: Boolean(item.hasImage)
@@ -1805,7 +580,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
 
     // =========================================================================
-    // 4. STORAGE & DATA LOADING (MULTI-SUBJECT READY)
+    // 4. STORAGE & DATA LOADING (MULTI-SUBJECT)
     // =========================================================================
     function loadLocalMeta() {
       try {
@@ -1845,37 +620,17 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       }
     }
 
-    function mergeCustomQuestions(baseQuestions) {
-      let merged = [...baseQuestions];
-      try {
-        const customRaw = localStorage.getItem(STORAGE_KEYS.customQuestions);
-        if (customRaw) {
-          const customArr = JSON.parse(customRaw);
-          if (Array.isArray(customArr) && customArr.length > 0) {
-            const byId = new Map(merged.map(q => [q.id, q]));
-            customArr.forEach(item => {
-              const norm = normalizeQuestion(item);
-              byId.set(norm.id, norm);
-            });
-            merged = Array.from(byId.values());
-          }
-        }
-      } catch (e) {
-        console.warn('Custom questions load error:', e);
-      }
-      return merged;
-    }
-
     function loadBuiltInQuestionsSync() {
-      const defaults = DEFAULT_QUESTIONS_RAW.map(item => normalizeQuestion(item));
-      state.questions = mergeCustomQuestions(defaults);
+      state.questions = DEFAULT_QUESTIONS_RAW.map((item, idx) =>
+        normalizeQuestion(item, { fallbackIndex: idx + 1 })
+      );
     }
 
     async function loadExternalSubjectsInBackground() {
       if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
 
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 2500);
+      const timeoutId = setTimeout(() => controller.abort(), 4000);
 
       try {
         const res = await fetch('./data/subjects.json', { cache: 'no-store', signal: controller.signal });
@@ -1885,28 +640,35 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         const subjects = await res.json();
         if (!Array.isArray(subjects) || subjects.length === 0) return;
 
-        const externalQuestions = [];
+        const byId = new Map(state.questions.map(q => [q.id, q]));
+        let addedAny = false;
+
         for (const sub of subjects) {
+          if (sub.embedded || !sub.file) continue;
           try {
-            const qRes = await fetch(`./${sub.file}`, { cache: 'no-store' });
+            const path = sub.file.startsWith('./') || sub.file.startsWith('/') ? sub.file : `./${sub.file}`;
+            const qRes = await fetch(path, { cache: 'no-store' });
             if (qRes.ok) {
               const arr = await qRes.json();
               if (Array.isArray(arr)) {
-                arr.forEach(item => {
-                  externalQuestions.push(normalizeQuestion(item, {
+                arr.forEach((item, idx) => {
+                  const norm = normalizeQuestion(item, {
                     subject: sub.name || item.subject,
                     videoId: sub.videoId || item.videoId,
-                    author: sub.author || item.author
-                  }));
+                    author: sub.author || item.author,
+                    fallbackIndex: idx + 1
+                  });
+                  byId.set(norm.id, norm);
+                  addedAny = true;
                 });
               }
             }
           } catch (_) {}
         }
 
-        if (externalQuestions.length > 0) {
+        if (addedAny) {
           const curId = getCurrentQuestion()?.id || null;
-          state.questions = mergeCustomQuestions(externalQuestions);
+          state.questions = Array.from(byId.values());
           rebuildQueue(curId);
           renderSubjectPills();
           if (state.activeTab === 'progress') renderProgressView();
@@ -1939,7 +701,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       }
 
       if (state.randomMode) {
-        // Smart Random: prioritize unsolved & wrong questions first
         const priority = [];
         const rest = [];
         filtered.forEach(q => {
@@ -1974,7 +735,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
 
     // =========================================================================
-    // 6. YOUTUBE EMBED BUILDER (REFERRER-SAFE, DIRECT IFRAME)
+    // 6. YOUTUBE EMBED BUILDER
     // =========================================================================
     function buildYouTubePlayerHTML(q, autoplay = true, isVisualHint = false) {
       const muteVal = state.muted ? 1 : 0;
@@ -2037,7 +798,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
 
     // =========================================================================
-    // 7. RENDERING: HEADER, CARD, OPTIONS, FEEDBACK
+    // 7. RENDERING
     // =========================================================================
     function updateHeaderGoal() {
       const count = state.meta.dailyCount;
@@ -2124,31 +885,26 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       card.classList.remove('hidden');
       actionBar.classList.remove('hidden');
 
-      // Reset per-card state
       state.cardAnswered = false;
       state.selectedMulti = new Set();
       state.selectedMatch = { '1': null, '2': null };
 
-      // Animate card entrance
       card.classList.remove('anim-slide-up', 'anim-slide-down', 'anim-shake', 'anim-success-pulse');
       void card.offsetWidth;
       card.classList.add(direction === 'down' ? 'anim-slide-down' : 'anim-slide-up');
 
-      // Scroll feed to top smoothly
       document.getElementById('feed-scroll').scrollTop = 0;
 
-      // Meta & Question Text
       document.getElementById('q-subject').textContent = q.subject;
       document.getElementById('q-number').textContent = `#${q.q} (${state.currentIndex + 1}/${state.queue.length})`;
       document.getElementById('q-type-badge').textContent =
         q.type === 'multi' ? 'Бірнеше жауап' :
         q.type === 'match' ? 'Сәйкестендіру' : '1 жауап';
-      document.getElementById('q-topic').textContent = q.topic;
+      document.getElementById('q-topic').textContent = q.topic || q.subject;
       document.getElementById('q-time-pill').textContent = `${q.start}–${q.end}`;
       document.getElementById('q-text').textContent = q.question;
       document.getElementById('q-author').textContent = q.author;
 
-      // Context Text Accordion
       const ctxBox = document.getElementById('context-box');
       const ctxBody = document.getElementById('context-text-body');
       const ctxChev = document.getElementById('icon-context-chevron');
@@ -2161,7 +917,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         ctxBox.classList.add('hidden');
       }
 
-      // Video slots reset
       const topSlot = document.getElementById('video-slot-top');
       const bottomSlot = document.getElementById('video-slot-bottom');
       bottomSlot.innerHTML = '';
@@ -2176,8 +931,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         topSlot.classList.add('hidden');
       }
 
-      // Reset Feedback & Buttons
       document.getElementById('feedback-area').classList.add('hidden');
+      document.getElementById('feedback-explanation').classList.add('hidden');
       document.getElementById('btn-reveal-answer').classList.remove('hidden');
       const checkBtn = document.getElementById('btn-check-answer');
       if (q.type === 'single') {
@@ -2237,7 +992,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           container.appendChild(btn);
         });
       } else if (q.type === 'match') {
-        // Show legend of letter options A–D
         const legend = document.createElement('div');
         legend.className = 'p-3 rounded-2xl bg-[#0E0E12] hairline grid grid-cols-1 gap-1.5 text-xs';
         keys.forEach(letter => {
@@ -2248,7 +1002,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         });
         container.appendChild(legend);
 
-        // Two selector rows: 1 -> A/B/C/D and 2 -> A/B/C/D
         ['1', '2'].forEach(num => {
           const rowBox = document.createElement('div');
           rowBox.className = 'p-3 rounded-2xl bg-[#0E0E12] hairline flex items-center justify-between gap-2';
@@ -2288,7 +1041,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       document.getElementById('btn-check-answer').classList.add('hidden');
       document.getElementById('btn-reveal-answer').classList.add('hidden');
 
-      // Update persisted stats
       const prev = state.progress[q.id];
       if (!prev) {
         state.meta.dailyCount += 1;
@@ -2306,11 +1058,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       saveLocalState();
       updateHeaderGoal();
 
-      // Feedback banner styling
       const feedbackArea = document.getElementById('feedback-area');
       const banner = document.getElementById('feedback-banner');
       const fbText = document.getElementById('feedback-text');
       const fbBadge = document.getElementById('feedback-badge');
+      const fbExp = document.getElementById('feedback-explanation');
       const card = document.getElementById('question-card');
 
       feedbackArea.classList.remove('hidden');
@@ -2332,7 +1084,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         card.classList.add('anim-shake');
       }
 
-      // Auto-launch YouTube explanation inside card!
+      if (q.explanation) {
+        fbExp.textContent = q.explanation;
+        fbExp.classList.remove('hidden');
+      } else {
+        fbExp.classList.add('hidden');
+      }
+
       if (q.hasImage) {
         const topSlot = document.getElementById('video-slot-top');
         topSlot.classList.remove('hidden');
@@ -2343,7 +1101,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         bottomSlot.classList.remove('hidden');
         bottomSlot.innerHTML = buildYouTubePlayerHTML(q, true, false);
         attachPlayerActionListeners(bottomSlot, q, true);
-        // Gently scroll down so video is visible
         setTimeout(() => {
           const scroller = document.getElementById('feed-scroll');
           scroller.scrollTo({ top: scroller.scrollHeight, behavior: 'smooth' });
@@ -2572,7 +1329,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       document.getElementById('stat-wrong').textContent = wrong;
       document.getElementById('prog-total-q').textContent = `${total} сұрақ`;
 
-      // Subject breakdown
       const subList = document.getElementById('subject-stats-list');
       const subjects = [...new Set(state.questions.map(q => q.subject))];
       subList.innerHTML = '';
@@ -2594,7 +1350,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         subList.appendChild(row);
       });
 
-      // Full clickable list
       const allList = document.getElementById('all-questions-list');
       allList.innerHTML = '';
       state.questions.forEach(q => {
@@ -2611,7 +1366,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="w-6 text-center text-xs">${statusDot}</span>
             <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#${q.q} ${q.topic}</div>
+              <div class="text-xs font-bold text-white truncate">#${q.q} ${q.topic || q.question}</div>
               <div class="text-[10px] text-[#94A3B8] truncate">${q.subject} • ${q.start}</div>
             </div>
           </div>
@@ -2623,72 +1378,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
 
     // =========================================================================
-    // 10. IMPORT MODAL & NETLIFY / GITHUB EXPORT
-    // =========================================================================
-    function parseImportForm() {
-      const errBox = document.getElementById('import-error');
-      errBox.classList.add('hidden');
-
-      const urlVal = document.getElementById('input-yt-url').value.trim();
-      const subjectVal = document.getElementById('input-subject').value.trim() || 'География';
-      const authorVal = document.getElementById('input-author').value.trim() || 'Нұсқа талдау';
-      const jsonVal = document.getElementById('input-json').value.trim();
-
-      const videoId = extractYouTubeId(urlVal);
-      if (!videoId) {
-        errBox.textContent = 'YouTube сілтемесі немесе Video ID қате.';
-        errBox.classList.remove('hidden');
-        return null;
-      }
-
-      let parsed;
-      try {
-        const cleaned = jsonVal.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-        parsed = JSON.parse(cleaned);
-        if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('Массив бос');
-      } catch (e) {
-        errBox.textContent = 'JSON форматы қате. Валидті массив қойыңыз.';
-        errBox.classList.remove('hidden');
-        return null;
-      }
-
-      const normalized = parsed.map((item, idx) => normalizeQuestion({
-        ...item,
-        q: item.q || idx + 1
-      }, { videoId, subject: subjectVal, author: authorVal }));
-
-      return { videoId, subject: subjectVal, normalized };
-    }
-
-    function downloadFile(filename, content, mimeType) {
-      const blob = new Blob([content], { type: mimeType });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    function exportStandaloneHTML() {
-      const currentHTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      downloadFile('index.html', currentHTML, 'text/html;charset=utf-8');
-      showToast('index.html жүктелді! Netlify Drop-қа сал 🚀');
-    }
-
-    // =========================================================================
-    // 11. EVENT LISTENERS
+    // 10. EVENT LISTENERS
     // =========================================================================
     function initEvents() {
-      // Bottom Nav Tabs
       document.getElementById('nav-feed').addEventListener('click', () => switchTab('feed'));
       document.getElementById('nav-saved').addEventListener('click', () => switchTab('saved'));
       document.getElementById('nav-progress').addEventListener('click', () => switchTab('progress'));
       document.getElementById('btn-goal-pill').addEventListener('click', () => switchTab('progress'));
 
-      // Mode Toggle (Random / Sequential)
       document.getElementById('btn-mode-toggle').addEventListener('click', () => {
         state.randomMode = !state.randomMode;
         const cur = getCurrentQuestion();
@@ -2697,7 +1394,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         showToast(state.randomMode ? '🎲 Ақылды рандом қосылды' : '🔢 Ретімен көрсету қосылды');
       });
 
-      // Reset Empty Filter
       document.getElementById('btn-reset-filter').addEventListener('click', () => {
         state.mistakesOnly = false;
         state.selectedSubject = 'ALL';
@@ -2706,7 +1402,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         renderCurrentCard('up');
       });
 
-      // Context Accordion Toggle
       document.getElementById('btn-toggle-context').addEventListener('click', () => {
         const body = document.getElementById('context-text-body');
         const chev = document.getElementById('icon-context-chevron');
@@ -2714,7 +1409,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         chev.style.transform = hidden ? 'rotate(0deg)' : 'rotate(180deg)';
       });
 
-      // Replay Button in Card Meta
       document.getElementById('btn-action-replay').addEventListener('click', () => {
         const q = getCurrentQuestion();
         if (!q) return;
@@ -2727,7 +1421,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         attachPlayerActionListeners(slot, q, true);
       });
 
-      // Answer Check & Reveal
       document.getElementById('btn-check-answer').addEventListener('click', () => {
         const q = getCurrentQuestion();
         if (!q || state.cardAnswered) return;
@@ -2736,7 +1429,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       });
       document.getElementById('btn-reveal-answer').addEventListener('click', revealCurrentAnswer);
 
-      // Fixed Thumb-Friendly Bottom Action Bar
       document.getElementById('btn-next-primary').addEventListener('click', goNext);
       document.getElementById('btn-prev-bar').addEventListener('click', goPrev);
 
@@ -2763,7 +1455,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         showToast(ok ? 'Сілтеме көшірілді 📋' : 'Көшіру мүмкін болмады');
       });
 
-      // Progress Tab Actions
       document.getElementById('btn-drill-mistakes').addEventListener('click', () => {
         const wrongCount = state.questions.filter(q => state.progress[q.id]?.status === 'wrong').length;
         if (wrongCount === 0) {
@@ -2776,87 +1467,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         switchTab('feed');
         renderCurrentCard('up');
         showToast(`🎯 ${wrongCount} қате сұрақ іріктелді`);
-      });
-
-      document.getElementById('btn-export-html').addEventListener('click', exportStandaloneHTML);
-
-      // Import Modal Open / Close
-      const modal = document.getElementById('import-modal');
-      document.getElementById('btn-open-import').addEventListener('click', () => {
-        document.getElementById('ai-prompt-text').textContent = AI_STUDIO_PROMPT;
-        modal.classList.remove('hidden');
-      });
-      document.getElementById('btn-close-modal').addEventListener('click', () => modal.classList.add('hidden'));
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) modal.classList.add('hidden');
-      });
-
-      // Import Mode Switch
-      const btnAdd = document.getElementById('imp-mode-add');
-      const btnUpd = document.getElementById('imp-mode-update');
-      btnAdd.addEventListener('click', () => {
-        state.importMode = 'add';
-        btnAdd.className = 'py-2 rounded-lg text-xs font-bold bg-[#9C80F7] text-black transition';
-        btnUpd.className = 'py-2 rounded-lg text-xs font-bold text-[#94A3B8] hover:text-white transition';
-      });
-      btnUpd.addEventListener('click', () => {
-        state.importMode = 'update';
-        btnUpd.className = 'py-2 rounded-lg text-xs font-bold bg-[#9C80F7] text-black transition';
-        btnAdd.className = 'py-2 rounded-lg text-xs font-bold text-[#94A3B8] hover:text-white transition';
-      });
-
-      // Import Submit
-      document.getElementById('btn-submit-import').addEventListener('click', () => {
-        const res = parseImportForm();
-        if (!res) return;
-
-        let customList = [];
-        try {
-          customList = JSON.parse(localStorage.getItem(STORAGE_KEYS.customQuestions) || '[]');
-        } catch (_) {}
-
-        if (state.importMode === 'update') {
-          customList = customList.filter(q => q.videoId !== res.videoId);
-          state.questions = state.questions.filter(q => q.videoId !== res.videoId);
-        }
-
-        const mergedCustom = [...customList, ...res.normalized];
-        try {
-          localStorage.setItem(STORAGE_KEYS.customQuestions, JSON.stringify(mergedCustom));
-        } catch (_) {}
-
-        const byId = new Map(state.questions.map(q => [q.id, q]));
-        res.normalized.forEach(q => byId.set(q.id, q));
-        state.questions = Array.from(byId.values());
-
-        state.selectedSubject = res.subject;
-        state.mistakesOnly = false;
-        rebuildQueue();
-        renderSubjectPills();
-        renderCurrentCard('up');
-        modal.classList.add('hidden');
-        showToast(`✅ ${res.normalized.length} сұрақ қосылды!`);
-      });
-
-      // Download GitHub JSON
-      document.getElementById('btn-download-json').addEventListener('click', () => {
-        const res = parseImportForm();
-        if (!res) return;
-        const slug = res.subject.toLowerCase().replace(/[^a-z0-9а-яёәіңғүұқөһ]+/gi, '_');
-        downloadFile(`${slug || 'questions'}.json`, JSON.stringify(res.normalized, null, 2), 'application/json');
-        showToast('GitHub JSON жүктелді ⬇');
-      });
-
-      // AI Prompt Collapse & Copy
-      document.getElementById('btn-toggle-prompt').addEventListener('click', () => {
-        const box = document.getElementById('prompt-collapse');
-        const chev = document.getElementById('icon-prompt-chevron');
-        const isHidden = box.classList.toggle('hidden');
-        chev.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
-      });
-      document.getElementById('btn-copy-prompt').addEventListener('click', () => {
-        const ok = copyTextFallback(AI_STUDIO_PROMPT);
-        showToast(ok ? 'AI Studio промпты көшірілді 📋' : 'Көшіру мүмкін болмады');
       });
 
       // Reset Progress (Inline Confirm)
@@ -2877,18 +1487,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         saveLocalState();
         updateHeaderGoal();
         rebuildQueue();
-        renderCurrentCard('up');
+        renderProgressView();
         resetBox.classList.add('hidden');
         resetInit.classList.remove('hidden');
-        modal.classList.add('hidden');
         showToast('Прогресс тазаланды');
       });
 
-      // Desktop Keyboard ArrowDown / ArrowUp
       document.addEventListener('keydown', (e) => {
         const tag = document.activeElement?.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-        if (!modal.classList.contains('hidden')) return;
         if (state.activeTab !== 'feed') return;
 
         if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
@@ -2902,7 +1509,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
 
     // =========================================================================
-    // 12. BOOTSTRAP
+    // 11. BOOTSTRAP
     // =========================================================================
     let hasBooted = false;
     function bootApp() {
@@ -2931,5 +1538,5 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       bootApp();
     }
   </script>
-
-</body></html>
+</body>
+</html>
