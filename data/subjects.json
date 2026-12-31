@@ -1,0 +1,14 @@
+[
+  {
+    "id": "geo",
+    "name": "География",
+    "icon": "🌍",
+    "embedded": true
+  },
+  {
+    "id": "history",
+    "name": "Қазақстан тарихы",
+    "icon": "🏛️",
+    "file": "./data/history.json"
+  }
+]
