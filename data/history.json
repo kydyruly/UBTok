@@ -1,0 +1,552 @@
+[
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 707,
+    "end": 881,
+    "hasImage": false,
+    "context": "",
+    "question": "Жанқожа Нұрмұхамедұлы бастаған қозғалыстың алғашқы қарсыласы болды:",
+    "options": [
+      "Қоқан",
+      "Ресей",
+      "Хиуа",
+      "Бұхар"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Жанқожа Нұрмұхамедұлы бастаған ұлт-азаттық көтеріліс кезіндегі алғашқы қарсыласы Хиуа хандығы болды.",
+    "subject": "Қазақстан тарихы",
+    "id": "history_1",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_1.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 882,
+    "end": 1301,
+    "hasImage": false,
+    "context": "",
+    "question": "1847 жылы Жанқожа мен орыс әскері бірге шабуыл жасаған бекініс:",
+    "options": [
+      "Қазалы",
+      "Жанқала",
+      "Ақмешіт",
+      "Созақ"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "1847 жылы 23 тамызда орыс әскерінің көмегімен Жанқожа батыр Жанқала бекінісіне шабуыл жасады.",
+    "subject": "Қазақстан тарихы",
+    "id": "history_2",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_2.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 1302,
+    "end": 1403,
+    "hasImage": false,
+    "context": "",
+    "question": "1857 ж. Жанқожа көтерілісшілері жеңілуінің басты себебі:",
+    "options": [
+      "Қару-жарақтың аздығы",
+      "Халық қолдамады",
+      "Індет тарады",
+      "Ақша жетіспеді"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Жанқожа батыр көтерілісінің жеңілуінің басты себептерінің бірі — қару-жарақтың аздығы және біртұтас ұлттық қозғалыстың болмауы.",
+    "subject": "Қазақстан тарихы",
+    "id": "history_3",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_3.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 1404,
+    "end": 1671,
+    "hasImage": false,
+    "context": "",
+    "question": "Есет батыр не себепті Ресейге қарсы күресті күшейтті:",
+    "options": [
+      "Жерінен айырылды",
+      "Түтін салығы енгізілді",
+      "Дінді шектеді",
+      "Әскер шақыртды"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Есет батыр патша үкіметінің отарлау саясатына, әсіресе салықтар мен түтін салығына қарсы күресті күшейтті.",
+    "subject": "Қазақстан тарихы",
+    "id": "history_4",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_4.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 1672,
+    "end": 1750,
+    "hasImage": false,
+    "context": "",
+    "question": "Жанқожа мен Есет көтерілістерінің ортақ сипаты:",
+    "options": [
+      "Бүкіл қазақ даласын қамтыды",
+      "Қару-жарағы мықты болды",
+      "Ресей қолдады",
+      "Ұлт-азаттық сипатта болды"
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "Жанқожа мен Есет бастаған көтерілістердің екеуі де отаршылдыққа қарсы ұлт-азаттық сипатта болды.",
+    "subject": "Қазақстан тарихы",
+    "id": "history_5",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_5.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 1786,
+    "end": 1893,
+    "hasImage": false,
+    "context": "",
+    "question": "Қазақ тіліндегі алғашқы бұқаралық басылымдардың пайда болу себебі:",
+    "options": [
+      "Ұлт-азаттық қозғалыстың күшеюі",
+      "Патша өкіметінің әкімшілік реформалары",
+      "Кеңес билігінің орнауы",
+      "Жеке кәсіпкерлердің бастамасы"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Қазақ тіліндегі алғашқы ресми басылымдар патша үкіметінің әкімшілік реформалары мен отаршыл саясатын жүргізу мақсатында пайда болды.",
+    "subject": "Қазақстан тарихы",
+    "id": "history_6",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_6.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 1894,
+    "end": 1991,
+    "hasImage": false,
+    "context": "",
+    "question": "«Түркістан уәлаятының газеті» алғаш жарық көрген жыл:",
+    "options": [
+      "1870 ж.",
+      "1868 ж.",
+      "1881 ж.",
+      "1888 ж."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "«Түркістан уәлаятының газеті» 1870 жылы Ташкент қаласында шыға бастады.",
+    "subject": "Қазақстан тарихы",
+    "id": "history_7",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_7.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 1992,
+    "end": 2078,
+    "hasImage": false,
+    "context": "",
+    "question": "Қазақтың алғашқы қоғамдық-саяси газеті:",
+    "options": [
+      "Қазақ",
+      "Айқап",
+      "Серке",
+      "Бірлік"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Қазақтың алғашқы қоғамдық-саяси газеті — «Серке» (1907 ж., Санкт-Петербург).",
+    "subject": "Қазақстан тарихы",
+    "id": "history_8",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_8.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 2079,
+    "end": 2263,
+    "hasImage": false,
+    "context": "",
+    "question": "«Айқап» журналының редакторы:",
+    "options": [
+      "А.Байтұрсынұлы",
+      "М.Дулатов",
+      "М.Шоқай",
+      "М.Сералин"
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "«Айқап» журналының редакторы әрі негізін қалаушы — Мұхамеджан Сералин.",
+    "subject": "Қазақстан тарихы",
+    "id": "history_9",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_9.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 2264,
+    "end": 2364,
+    "hasImage": false,
+    "context": "",
+    "question": "«Қазақ» газетінің негізгі талаптарының бірі:",
+    "options": [
+      "Кеңес өкіметін қолдау",
+      "Жерді жеке меншікке беру",
+      "Жерге мемлекеттік меншікті жою",
+      "Салықты көбейту"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "«Қазақ» газеті қазақ жерін жеке меншікке беру мәселесін және жер сатуға тыйым салуды талап етті.",
+    "subject": "Қазақстан тарихы",
+    "id": "history_10",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_10.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 2397,
+    "end": 2452,
+    "hasImage": false,
+    "context": "",
+    "question": "Әбдіғаппар Жанбосынұлының тарихи қызметі:",
+    "options": [
+      "Алаш партиясының жетекшісі",
+      "1916–1917 жж. Торғай көтерілісінің басшысы",
+      "Кеңес өкіметінің өкілі",
+      "Қазақ автономиясының төрағасы"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Әбдіғаппар Жанбосынұлы — 1916–1917 жылдардағы Торғай ұлт-азаттық көтерілісінің басшысы (ханы).",
+    "subject": "Қазақстан тарихы",
+    "id": "history_11",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_11.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 2453,
+    "end": 2553,
+    "hasImage": false,
+    "context": "",
+    "question": "Әбдіғаппар Жанбосынұлы 1916 жылы қандай лауазымға сайланды:",
+    "options": [
+      "Сардарбек",
+      "Генерал-губернатор",
+      "Болыс басқұршысы",
+      "Торғай уезінің ханы"
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "1916 жылғы көтеріліс кезінде Әбдіғаппар Жанбосынұлы Торғай уезінің ханы болып сайланды.",
+    "subject": "Қазақстан тарихы",
+    "id": "history_12",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_12.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 2554,
+    "end": 2631,
+    "hasImage": false,
+    "context": "",
+    "question": "Әбдіғаппар Жанбосынұлының серігі, сардарбегі:",
+    "options": [
+      "Әлихан Бөкейхан",
+      "Кейкі батыр",
+      "Амангелді Иманов",
+      "Міржақып Дулатов"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Торғай көтерілісінде Әбдіғаппардың қолбасшысы, сардарбегі — Амангелді Иманов болды.",
+    "subject": "Қазақстан тарихы",
+    "id": "history_13",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_13.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 2632,
+    "end": 2726,
+    "hasImage": false,
+    "context": "",
+    "question": "Әбдіғаппар басқару жүйесінің ерекшелігі:",
+    "options": [
+      "Монархиялық басқару",
+      "Кеңестік басқару",
+      "Әскери диктатура",
+      "Дала демократиясына негізделген басқару"
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "Әбдіғаппар Жанбосынұлының басқару жүйесі дәстүрлі дала демократиясы қағидаттарына негізделді.",
+    "subject": "Қазақстан тарихы",
+    "id": "history_14",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_14.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 2727,
+    "end": 2900,
+    "hasImage": false,
+    "context": "",
+    "question": "Әбдіғаппар Жанбосынұлының қаза тапқан жылы:",
+    "options": [
+      "1916 ж.",
+      "1917 ж.",
+      "1918 ж.",
+      "1919 ж."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "Әбдіғаппар Жанбосынұлы 1919 жылы кеңес әскерлерінің қолынан қаза тапты.",
+    "subject": "Қазақстан тарихы",
+    "id": "history_15",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_15.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 2910,
+    "end": 3077,
+    "hasImage": false,
+    "context": "",
+    "question": "Алтын Орда өзінің ең жоғары өркендеуіне қай билеушілер тұсында жетті:",
+    "options": [
+      "Бату мен Берке",
+      "Тоқтамыс пен Темір",
+      "Өзбек хан мен Жәнібек хан",
+      "Бердібек пен Мамай"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Алтын Орда экономикалық және саяси жағынан Өзбек хан мен Жәнібек хан тұсында ең жоғары өркендеу деңгейіне жетті.",
+    "subject": "Қазақстан тарихы",
+    "id": "history_16",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_16.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 3078,
+    "end": 3252,
+    "hasImage": false,
+    "context": "",
+    "question": "Өзбек хан исламды Алтын Орданың ресми діні ретінде қай жылы бекітті:",
+    "options": [
+      "1309 ж.",
+      "1312 ж.",
+      "1320 ж.",
+      "1335 ж."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Өзбек хан 1312 жылы ислам динін Алтын Орданың ресми мемлекеттік діні деп жариялады.",
+    "subject": "Қазақстан тарихы",
+    "id": "history_17",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_17.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 3253,
+    "end": 3344,
+    "hasImage": false,
+    "context": "",
+    "question": "Өзбек хан билігі тұсында қандай саяси өзгеріс жүзеге асты:",
+    "options": [
+      "Құрылтай жиі шақырыла бастады",
+      "Ұлыстардың тәуелсіздігі артты",
+      "Орталық билік әлсіреді",
+      "Құрылтай шақыру тоқтатылды"
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "Өзбек хан мен Жәнібек хан тұсында орталық билікті күшейту мақсатында Құрылтай шақыру тоқтатылды.",
+    "subject": "Қазақстан тарихы",
+    "id": "history_18",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_18.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 3345,
+    "end": 3408,
+    "hasImage": false,
+    "context": "",
+    "question": "Алтын Орда қала құрылысының дамығанын дәлелдейтін дерек:",
+    "options": [
+      "Қалалар толық көшпелі болды",
+      "Камал-қорғандармен қоршалды",
+      "Сығанақ пен Отырар ірі орталыққа айналды",
+      "Қалалар тек әскери мақсатта салынды"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Сығанақ, Отырар, Сарайшық сияқты қалалардың ірі сауда және қолөнер орталығына айналуы қала мәдениетінің дамығанын көрсетеді.",
+    "subject": "Қазақстан тарихы",
+    "id": "history_19",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_19.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 3409,
+    "end": 3504,
+    "hasImage": false,
+    "context": "",
+    "question": "Алтын Орда қалаларының ерекшелігі:",
+    "options": [
+      "Камал-қабырғалары мен қақпалары болмады",
+      "Биік камал-қорғандармен қоршалды",
+      "Тек жағалауда орналасты",
+      "Тек әкімшілік орталық болды"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Марко Поло жазбалары бойынша, Алтын Орда қалаларының кейбірінің камал-қабырғалары мен қақпалары болмаған.",
+    "subject": "Қазақстан тарихы",
+    "id": "history_20",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_20.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 3508,
+    "end": 3611,
+    "hasImage": false,
+    "context": "",
+    "question": "Кеңес Одағында әскери-өнеркәсіптік кешеннің (ӨӨК) қарқынды дамуына негіз болған саясат:",
+    "options": [
+      "Қайта құру",
+      "Жаңа экономикалық саясат",
+      "Қырғиқабақ соғыс",
+      "Индустрияландыру"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Қырғиқабақ соғыс кезеңіндегі АҚШ-пен текетірес КСРО-да әскери өнеркәсіп пен әскери-өнеркәсіптік кешеннің қарқынды дамуына негіз болды.",
+    "subject": "Қазақстан тарихы",
+    "id": "history_21",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_21.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 3612,
+    "end": 3719,
+    "hasImage": false,
+    "context": "",
+    "question": "Қазақстандағы ірі әскери өнім шығаратын кәсіпорынның бірі:",
+    "options": [
+      "Алматы ауыр машина жасау зауыты",
+      "Өскемен металлургия зауыты",
+      "Павлодар трактор зауыты",
+      "Қарағанды көмір бассейні"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Алматы ауыр машина жасау зауыты Әскери өнеркәсіп кешені үшін өнім шығаратын ірі кәсіпорындардың бірі болды.",
+    "subject": "Қазақстан тарихы",
+    "id": "history_22",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_22.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 3720,
+    "end": 3811,
+    "hasImage": false,
+    "context": "",
+    "question": "Семей ядролық сынақ алаңын құру туралы шешім қабылданған жыл:",
+    "options": [
+      "1945 ж.",
+      "1947 ж.",
+      "1949 ж.",
+      "1953 ж."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Семей ядролық полигонын құру туралы үкімет шешімі 1947 жылы 1 шілдеде қабылданды.",
+    "subject": "Қазақстан тарихы",
+    "id": "history_23",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_23.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 3812,
+    "end": 3938,
+    "hasImage": false,
+    "context": "",
+    "question": "1949–1963 жылдар аралығында Семей полигонында қанша ядролық жарылыс жасалды:",
+    "options": [
+      "53",
+      "87",
+      "113",
+      "256"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "1949–1963 жылдары Семей полигонында барлығы 113 ядролық жарылыс жасалды (атмосфералық және жерүсті).",
+    "subject": "Қазақстан тарихы",
+    "id": "history_24",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_24.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "GMcsPrOsHbE",
+    "start": 3939,
+    "end": 4162,
+    "hasImage": false,
+    "context": "",
+    "question": "Семей ядролық сынақ алаңының жабылуы туралы Жарлыққа кім қол қойды:",
+    "options": [
+      "Л.И.Брежнев",
+      "М.С.Горбачёв",
+      "Д.А.Қонаев",
+      "Н.Ә.Назарбаев"
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "Семей ядролық полигонын жабу туралы тарихи Жарлыққа Қазақстан Президенті Н.Ә. Назарбаев 1991 жылы 29 тамызда қол қойды.",
+    "subject": "Қазақстан тарихы",
+    "id": "history_25",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/history/history_25.mp4"
+  }
+]
