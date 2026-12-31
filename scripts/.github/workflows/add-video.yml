@@ -1,0 +1,41 @@
+name: Добавить YouTube-разбор в UBTok
+
+on:
+  workflow_dispatch:
+    inputs:
+      youtube_url:
+        description: "Ссылка на YouTube-видео"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  parse-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Gemini SDK
+        run: pip install google-genai
+
+      - name: Parse video with Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_URL: ${{ inputs.youtube_url }}
+        run: python scripts/add_video.py
+
+      - name: Commit and push new questions
+        run: |
+          git config user.name "UBTok Bot"
+          git config user.email "bot@ubtok.local"
+          git add data/
+          git commit -m "Add new YouTube video questions" || exit 0
+          git push
