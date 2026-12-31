@@ -483,6 +483,7 @@
 
     function normalizeQuestion(item, defaults = {}) {
       const videoId = item.videoId || defaults.videoId || 'tCtSmB6Zi4o';
+      const videoUrl = item.videoUrl || '';
       const subject = item.subject || defaults.subject || 'География';
       const author = item.author || defaults.author || (subject === 'География' ? 'Нұрболат ағай • JUZ40' : 'ҰБТ Нұсқа Талдау');
       const idMatch = typeof item.id === 'string' ? item.id.match(/(\d+)$/) : null;
@@ -516,6 +517,7 @@
         id: item.id || `${videoId}_q${qNum}`,
         q: qNum,
         videoId,
+        videoUrl,
         subject,
         author,
         topic: item.topic || '',
@@ -735,13 +737,54 @@
     }
 
     // =========================================================================
-    // 6. YOUTUBE EMBED BUILDER
+    // 6. VIDEO PLAYER BUILDER (R2 HTML5 AD-FREE + YOUTUBE FALLBACK)
     // =========================================================================
-    function buildYouTubePlayerHTML(q, autoplay = true, isVisualHint = false) {
+    function buildVideoPlayerHTML(q, autoplay = true, isVisualHint = false) {
+      const watchUrl = `https://www.youtube.com/watch?v=${q.videoId}&t=${q.startSec}s`;
+
+      // 1) Приоритет: прямой MP4-клип из Cloudflare R2 (0% рекламы)
+      if (q.videoUrl) {
+        return `
+          <div class="rounded-2xl overflow-hidden bg-[#0E0E12] hairline">
+            ${isVisualHint ? `
+              <div class="px-3 py-1.5 bg-[#9C80F7]/15 border-b border-[#9C80F7]/25 flex items-center justify-between text-[11px] font-bold text-[#9C80F7]">
+                <span>🗺 Карта / сызба — слайдты қара</span>
+                <span class="font-mono text-[10px] opacity-80">${q.start}</span>
+              </div>
+            ` : ''}
+            <div class="relative w-full aspect-video bg-black">
+              <video
+                data-r2-video="true"
+                class="w-full h-full object-contain bg-black"
+                src="${q.videoUrl}"
+                ${autoplay ? 'autoplay' : ''}
+                ${state.muted ? 'muted' : ''}
+                controls
+                playsinline
+                preload="metadata"
+              ></video>
+            </div>
+            <div class="px-2.5 py-2 bg-[#0E0E12] flex items-center justify-between gap-2 text-[11px]">
+              <div class="flex items-center gap-1.5">
+                <button data-player-action="replay" class="px-2.5 py-1 rounded-lg bg-[#16161D] hover:bg-[#22222D] text-white font-bold active:scale-95 transition">
+                  ↻ Қайталау
+                </button>
+                <button data-player-action="mute" class="px-2 py-1 rounded-lg bg-[#16161D] hover:bg-[#22222D] text-white font-bold active:scale-95 transition" title="Дыбыс">
+                  ${state.muted ? '🔇' : '🔊'}
+                </button>
+              </div>
+              <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-[#16161D] hover:bg-[#22222D] text-[#94A3B8] hover:text-white font-bold transition">
+                YouTube ↗
+              </a>
+            </div>
+          </div>
+        `;
+      }
+
+      // 2) Запасной вариант: YouTube embed (для старых вопросов без клипа R2)
       const muteVal = state.muted ? 1 : 0;
       const autoVal = autoplay ? 1 : 0;
-      const embedUrl = `https://www.youtube.com/embed/${q.videoId}?start=${q.startSec}&end=${q.endSec}&autoplay=${autoVal}&mute=${muteVal}&playsinline=1&rel=0&modestbranding=1`;
-      const watchUrl = `https://www.youtube.com/watch?v=${q.videoId}&t=${q.startSec}s`;
+      const embedUrl = `https://www.youtube-nocookie.com/embed/${q.videoId}?start=${q.startSec}&end=${q.endSec}&autoplay=${autoVal}&mute=${muteVal}&playsinline=1&rel=0&modestbranding=1`;
 
       return `
         <div class="rounded-2xl overflow-hidden bg-[#0E0E12] hairline">
@@ -779,19 +822,44 @@
     }
 
     function attachPlayerActionListeners(container, q, autoplayState) {
+      const videoEl = container.querySelector('video[data-r2-video="true"]');
       const replayBtn = container.querySelector('[data-player-action="replay"]');
       const muteBtn = container.querySelector('[data-player-action="mute"]');
 
+      if (videoEl) {
+        videoEl.muted = state.muted;
+        if (autoplayState) {
+          const playPromise = videoEl.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {});
+          }
+        }
+        if (replayBtn) {
+          replayBtn.addEventListener('click', () => {
+            videoEl.currentTime = 0;
+            videoEl.play().catch(() => {});
+          });
+        }
+        if (muteBtn) {
+          muteBtn.addEventListener('click', () => {
+            state.muted = !state.muted;
+            videoEl.muted = state.muted;
+            muteBtn.textContent = state.muted ? '🔇' : '🔊';
+          });
+        }
+        return;
+      }
+
       if (replayBtn) {
         replayBtn.addEventListener('click', () => {
-          container.innerHTML = buildYouTubePlayerHTML(q, true, q.hasImage && !state.cardAnswered);
+          container.innerHTML = buildVideoPlayerHTML(q, true, q.hasImage && !state.cardAnswered);
           attachPlayerActionListeners(container, q, true);
         });
       }
       if (muteBtn) {
         muteBtn.addEventListener('click', () => {
           state.muted = !state.muted;
-          container.innerHTML = buildYouTubePlayerHTML(q, autoplayState, q.hasImage && !state.cardAnswered);
+          container.innerHTML = buildVideoPlayerHTML(q, autoplayState, q.hasImage && !state.cardAnswered);
           attachPlayerActionListeners(container, q, autoplayState);
         });
       }
@@ -924,7 +992,7 @@
 
       if (q.hasImage) {
         topSlot.classList.remove('hidden');
-        topSlot.innerHTML = buildYouTubePlayerHTML(q, false, true);
+        topSlot.innerHTML = buildVideoPlayerHTML(q, false, true);
         attachPlayerActionListeners(topSlot, q, false);
       } else {
         topSlot.innerHTML = '';
@@ -1094,12 +1162,12 @@
       if (q.hasImage) {
         const topSlot = document.getElementById('video-slot-top');
         topSlot.classList.remove('hidden');
-        topSlot.innerHTML = buildYouTubePlayerHTML(q, true, false);
+        topSlot.innerHTML = buildVideoPlayerHTML(q, true, false);
         attachPlayerActionListeners(topSlot, q, true);
       } else {
         const bottomSlot = document.getElementById('video-slot-bottom');
         bottomSlot.classList.remove('hidden');
-        bottomSlot.innerHTML = buildYouTubePlayerHTML(q, true, false);
+        bottomSlot.innerHTML = buildVideoPlayerHTML(q, true, false);
         attachPlayerActionListeners(bottomSlot, q, true);
         setTimeout(() => {
           const scroller = document.getElementById('feed-scroll');
@@ -1417,7 +1485,7 @@
           document.getElementById('feedback-area').classList.remove('hidden');
         }
         slot.classList.remove('hidden');
-        slot.innerHTML = buildYouTubePlayerHTML(q, true, false);
+        slot.innerHTML = buildVideoPlayerHTML(q, true, false);
         attachPlayerActionListeners(slot, q, true);
       });
 
