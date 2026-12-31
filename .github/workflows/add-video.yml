@@ -23,13 +23,19 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install Gemini SDK
-        run: pip install google-genai
+      - name: Install dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install google-genai yt-dlp boto3
 
-      - name: Parse video with Gemini
+      - name: Parse video with Gemini and upload clips to R2
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YOUTUBE_URL: ${{ inputs.youtube_url }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
         run: python scripts/add_video.py
 
       - name: Commit and push new questions
