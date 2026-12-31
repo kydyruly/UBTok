@@ -10,7 +10,6 @@ from botocore.config import Config
 from google import genai
 from google.genai import types
 
-# Фиксированный словарь предметов ЕНТ (чтобы не было дубликатов вкладок)
 SUBJECT_MAP = {
     "history": "Қазақстан тарихы",
     "geo": "География",
@@ -43,6 +42,20 @@ def extract_video_id(url: str) -> str:
         if m:
             return m.group(1)
     raise ValueError(f"Не удалось найти YouTube ID в ссылке: {url}")
+
+
+def parse_time_to_sec(val) -> int:
+    if isinstance(val, (int, float)):
+        return max(0, int(val))
+    s = str(val or "").strip()
+    if s.isdigit():
+        return int(s)
+    parts = [int(p) for p in s.split(":") if p.isdigit()]
+    if len(parts) == 2:
+        return parts[0] * 60 + parts[1]
+    if len(parts) == 3:
+        return parts[0] * 3600 + parts[1] * 60 + parts[2]
+    return 0
 
 
 def get_r2_client():
@@ -93,13 +106,11 @@ def cut_and_upload_clips(clean_url: str, slug: str, questions: list[dict]) -> in
             if q.get("videoUrl"):
                 continue
 
-            start = int(q.get("start", 0) or 0)
-            end = int(q.get("end", 0) or 0)
-            duration = end - start
-            if duration <= 0:
-                duration = 45
-            # Защита от слишком длинных накладок (максимум 5 минут на один вопрос)
-            duration = min(duration, 300)
+            start = parse_time_to_sec(q.get("start", 0))
+            end = parse_time_to_sec(q.get("end", 0))
+            q["start"] = start
+            q["end"] = max(start + 5, end)
+            duration = min(q["end"] - start, 300)
 
             q_id = q["id"]
             clip_path = tmp / f"{q_id}.mp4"
@@ -144,13 +155,12 @@ def cut_and_upload_clips(clean_url: str, slug: str, questions: list[dict]) -> in
             q["videoUrl"] = f"{r2_public_url}/{r2_key}"
             clip_path.unlink(missing_ok=True)
             uploaded += 1
-            print(f"Загружен клип: {q['videoUrl']}")
+            print(f"Загружен клип: {q['videoUrl']} ({start}s - {q['end']}s)")
 
     return uploaded
 
 
 def find_existing_video(data_dir: Path, video_id: str):
-    """Ищет, есть ли уже это видео в data/*.json (например, без ссылок R2)."""
     for json_file in data_dir.glob("*.json"):
         if json_file.name == "subjects.json":
             continue
@@ -171,7 +181,6 @@ def main():
     data_dir = Path("data")
     data_dir.mkdir(exist_ok=True)
 
-    # Проверяем, не было ли видео уже распарсено раньше
     existing_file, existing_slug, existing_all, matched = find_existing_video(data_dir, video_id)
     if matched:
         need_clips = [q for q in matched if not q.get("videoUrl")]
@@ -189,8 +198,8 @@ def main():
 
     allowed_subjects = "\n".join([f'- "{k}": "{v}"' for k, v in SUBJECT_MAP.items()])
 
-    prompt = f"""Ты — автоматический парсер видеоразборов ЕНТ (ҰБТ) для приложения UBTok.
-Посмотри видео, САМ определи предмет ЕНТ и извлеки ВСЕ вопросы варианта в строго валидный JSON-объект (без ```json и лишнего текста). Игнорируй вступление, чат и рекламу.
+    prompt = f"""Ты — точный парсер видеоразборов ЕНТ (ҰБТ) для приложения UBTok.
+Внимательно посмотри видео по порядку от начала до конца, определи предмет ЕНТ и извлеки ВСЕ вопросы варианта в строго валидный JSON-объект (без ```json и лишнего текста). Игнорируй вступление, чат и рекламу.
 
 Доступные slug и названия предметов (выбери строго один из списка):
 {allowed_subjects}
@@ -203,8 +212,8 @@ def main():
     {{
       "type": "single",
       "videoId": "{video_id}",
-      "start": 120,
-      "end": 185,
+      "start": "02:15",
+      "end": "03:40",
       "hasImage": false,
       "context": "",
       "question": "Текст вопроса на языке видео",
@@ -215,18 +224,20 @@ def main():
   ]
 }}
 
-Правила:
+Критически важные правила по таймкодам:
+- "start" и "end" указывай СТРОГО в формате "MM:SS" (или "HH:MM:SS"), глядя на реальное время видео, когда на экране появляется именно ЭТОТ вопрос и когда преподаватель заканчивает его объяснять.
+- Таймкоды вопросов должны идти строго по возрастанию и точно совпадать с вопросом на слайде.
 - "videoId": всегда строго "{video_id}".
-- "start" и "end": целые числа в СЕКУНДАХ.
 - "type": "single", "context" (заполни "context") или "multiple".
 - "hasImage": true, если для решения обязательно видеть карту, график или рисунок на слайде; иначе false.
 - "options": без букв "A)", "B)" в начале.
 - "correct": массив индексов (A=0, B=1, C=2, D=3).
 Выведи ТОЛЬКО чистый JSON-объект."""
 
+    print("Отправляю видео в Gemini 2.5 Flash для точного парсинга...")
     client = genai.Client(api_key=api_key)
     response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
+        model="gemini-2.5-flash",
         contents=types.Content(
             parts=[
                 types.Part(file_data=types.FileData(file_uri=clean_url)),
@@ -257,6 +268,8 @@ def main():
         q["videoId"] = video_id
         q["subject"] = subject
         q["id"] = f"{slug}_{start_num + i}"
+        q["start"] = parse_time_to_sec(q.get("start", 0))
+        q["end"] = max(q["start"] + 5, parse_time_to_sec(q.get("end", 0)))
 
     uploaded = cut_and_upload_clips(clean_url, slug, new_questions)
 
@@ -266,7 +279,6 @@ def main():
         encoding="utf-8",
     )
 
-    # Обновляем data/subjects.json
     subjects_file = data_dir / "subjects.json"
     subjects = []
     if subjects_file.exists():
