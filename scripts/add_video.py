@@ -81,7 +81,7 @@ def main():
 
     client = genai.Client(api_key=api_key)
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=types.Content(
             parts=[
                 types.Part(file_data=types.FileData(file_uri=clean_url)),
