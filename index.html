@@ -895,27 +895,85 @@ enforceSingleDeviceSession();
         $('videoWrap').classList.remove('hidden');
       }
 
-      const letters = ['A', 'B', 'C', 'D'];
-      (currentQuestion.options || []).forEach((optText, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'option-btn';
-        btn.innerHTML = `<span class="letter">${letters[idx] || idx + 1}</span><span>${optText}</span>`;
-        btn.onclick = () => handleAnswer(idx);
-        $('optionsList').appendChild(btn);
-      });
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+      const opts = currentQuestion.options;
+      if (opts && !Array.isArray(opts) && opts.__type === 'matching') {
+        const left = opts.left || [];
+        const right = opts.right || [];
+        const pairs = opts.pairs || [];
+        const selects = [];
+
+        left.forEach((leftText, i) => {
+          const row = document.createElement('div');
+          row.style.cssText = 'background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:12px;margin-bottom:10px;';
+          const label = document.createElement('div');
+          label.style.cssText = 'margin-bottom:8px;font-weight:600;';
+          label.textContent = leftText;
+          const sel = document.createElement('select');
+          sel.style.cssText = 'width:100%;padding:10px;border-radius:8px;background:#1e1e2e;color:#fff;border:1px solid rgba(255,255,255,0.2);font-size:14px;';
+          sel.innerHTML = '<option value="">— Таңдаңыз —</option>' + right.map((r, j) => `<option value="${j}">${letters[j] || j + 1}) ${r}</option>`).join('');
+          row.appendChild(label);
+          row.appendChild(sel);
+          $('optionsList').appendChild(row);
+          selects.push({ sel, row });
+        });
+
+        const checkBtn = document.createElement('button');
+        checkBtn.type = 'button';
+        checkBtn.className = 'option-btn';
+        checkBtn.style.cssText = 'justify-content:center;font-weight:700;background:#6D28D9;color:#fff;margin-top:6px;';
+        checkBtn.textContent = 'Тексеру';
+        checkBtn.onclick = () => {
+          if (answeredCurrent) return;
+          let allOk = true;
+          selects.forEach(({ sel, row }, i) => {
+            sel.disabled = true;
+            const chosen = sel.value === '' ? -1 : parseInt(sel.value, 10);
+            const expected = pairs[i];
+            if (chosen === expected) {
+              row.style.borderColor = '#22c55e';
+              row.style.background = 'rgba(34,197,94,0.15)';
+            } else {
+              allOk = false;
+              row.style.borderColor = '#ef4444';
+              row.style.background = 'rgba(239,68,68,0.15)';
+              const hint = document.createElement('div');
+              hint.style.cssText = 'margin-top:6px;font-size:13px;color:#4ade80;';
+              hint.textContent = `Дұрыс: ${letters[expected] || expected + 1}) ${right[expected] || ''}`;
+              row.appendChild(hint);
+            }
+          });
+          checkBtn.remove();
+          handleAnswer(-1, allOk);
+        };
+        $('optionsList').appendChild(checkBtn);
+      } else {
+        (opts || []).forEach((optText, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-btn';
+          btn.innerHTML = `<span class="letter">${letters[idx] || idx + 1}</span><span>${optText}</span>`;
+          btn.onclick = () => handleAnswer(idx);
+          $('optionsList').appendChild(btn);
+        });
+      }
     }
 
-    async function handleAnswer(selectedIdx) {
+    async function handleAnswer(selectedIdx, matchingResult = null) {
       if (answeredCurrent) return;
       answeredCurrent = true;
 
-      const isCorrect = selectedIdx === currentQuestion.correct_index;
-      const buttons = Array.from($('optionsList').children);
-      buttons.forEach((btn, idx) => {
-        if (idx === currentQuestion.correct_index) btn.classList.add('correct');
-        else if (idx === selectedIdx) btn.classList.add('wrong');
-      });
+      let isCorrect;
+      if (typeof matchingResult === 'boolean') {
+        isCorrect = matchingResult;
+      } else {
+        isCorrect = selectedIdx === currentQuestion.correct_index;
+        const buttons = Array.from($('optionsList').children);
+        buttons.forEach((btn, idx) => {
+          if (idx === currentQuestion.correct_index) btn.classList.add('correct');
+          else if (idx === selectedIdx) btn.classList.add('wrong');
+        });
+      }
 
       // Қатемен жұмыс
       let mistakes = getStoredList('mistakes');

@@ -52,9 +52,13 @@ for path in sorted(glob.glob("data/*.json")):
         explanation = item.get("explanation") or ""
         has_image = bool(item.get("hasImage", False))
 
-        if not q_text or not options or correct is None or not subject:
-            continue
-        correct_idx = correct[0] if isinstance(correct, list) else int(correct)
+        if item.get("type") == "matching" and item.get("left") and item.get("right") and item.get("pairs"):
+            options = {"__type": "matching", "left": item["left"], "right": item["right"], "pairs": item["pairs"]}
+            correct_idx = 0
+        else:
+            if not q_text or not options or correct is None or not subject:
+                continue
+            correct_idx = correct[0] if isinstance(correct, list) else int(correct)
         key = (q_text, video_url)
 
         if key in existing_map:
