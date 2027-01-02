@@ -563,9 +563,21 @@ async function claimSessionOnLogin() {
   if (error) console.error('claimSessionOnLogin error:', error);
 }
 
+function setSessDbg(msg) {
+  let el = document.getElementById('sess-dbg');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'sess-dbg';
+    el.style.cssText = 'position:fixed;bottom:4px;left:4px;right:4px;z-index:99999;background:rgba(0,0,0,0.85);color:#0f0;font:11px monospace;padding:4px 6px;border-radius:6px;pointer-events:none;';
+    document.body.appendChild(el);
+  }
+  el.textContent = new Date().toLocaleTimeString() + ' | ' + msg;
+}
+
 async function enforceSingleDeviceSession() {
+  setSessDbg('checking...');
   const { data: { user } } = await sb.auth.getUser();
-  if (!user) return;
+  if (!user) { setSessDbg('no user'); return; }
 
   const localId = localStorage.getItem(SESSION_KEY);
   const { data: profile, error } = await sb
@@ -574,13 +586,14 @@ async function enforceSingleDeviceSession() {
     .eq('id', user.id)
     .single();
 
-  if (error || !profile) { if (error) console.warn('session check error:', error); return; }
+  if (error || !profile) { setSessDbg('err: ' + (error ? error.message : 'no profile')); return; }
 
   if (!profile.active_session_id) {
     await claimSessionOnLogin();
     return;
   }
 
+  setSessDbg('loc:' + (localId||'null').slice(0,6) + ' db:' + (profile.active_session_id||'null').slice(0,6));
   if (localId !== profile.active_session_id) {
     localStorage.removeItem(SESSION_KEY);
     await sb.auth.signOut();
