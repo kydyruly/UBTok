@@ -357,7 +357,7 @@
     "end": 5029,
     "hasImage": false,
     "context": "",
-    "question": "Ықшамдаңыз: \\sin^4(67,5^\\circ) + \\cos^4(67,5^\\circ)",
+    "question": "Ықшамдаңыз: $\\sin^4(67,5^\\circ) + \\cos^4(67,5^\\circ)$",
     "options": [
       "$0$",
       "$1$",
@@ -379,7 +379,7 @@
     "end": 5244,
     "hasImage": false,
     "context": "",
-    "question": "Теңсіздіктің ең үлкен бүтін шешімі: \\sqrt{x^2 - 3x - 18} < 4 - x",
+    "question": "Теңсіздіктің ең үлкен бүтін шешімі: $\\sqrt{x^2 - 3x - 18} < 4 - x$",
     "options": [
       "$-2$",
       "$-3$",
