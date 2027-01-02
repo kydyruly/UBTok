@@ -1,1610 +1,1021 @@
 <!DOCTYPE html>
-<html lang="kk" class="dark">
+<html lang="kk" data-theme="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="theme-color" content="#000000">
-  <title>UBTok — ҰБТ Нұсқа Талдау</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-          colors: {
-            amoled: '#000000',
-            surface: '#0E0E12',
-            surface2: '#16161D',
-            accent: {
-              DEFAULT: '#9C80F7',
-              hover: '#8262F0',
-              soft: 'rgba(156, 128, 247, 0.14)'
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>UBTok — ҰБТ видео форматында</title>
+
+  <!-- PWA & iOS -->
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#09090B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="UBTok" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
-    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
-    html, body {
-      background-color: #000000;
-      color: #F8FAFC;
-      font-family: 'Inter', system-ui, sans-serif;
-      overscroll-behavior: none;
+    :root {
+      --bg: #09090B;
+      --surface: #111114;
+      --surface-2: #18181C;
+      --surface-hover: #202026;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #FAFAFA;
+      --text-secondary: #A1A1AA;
+      --text-tertiary: #71717A;
+      --accent: #7C3AED;
+      --accent-soft: rgba(124, 58, 237, 0.14);
+      --accent-hover: #6D28D9;
+      --success: #22C55E;
+      --success-soft: rgba(34, 197, 94, 0.12);
+      --danger: #EF4444;
+      --danger-soft: rgba(239, 68, 68, 0.12);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    [data-theme="light"] {
+      --bg: #F4F4F6;
+      --surface: #FFFFFF;
+      --surface-2: #F4F4F6;
+      --surface-hover: #EBEBEF;
+      --border: rgba(0, 0, 0, 0.08);
+      --border-strong: rgba(0, 0, 0, 0.15);
+      --text: #09090B;
+      --text-secondary: #52525B;
+      --text-tertiary: #71717A;
+      --accent: #6D28D9;
+      --accent-soft: rgba(109, 40, 217, 0.10);
+      --accent-hover: #5B21B6;
+    }
+
+    * {
+      box-sizing: border-box;
       margin: 0;
       padding: 0;
-    }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    .hairline { border: 1px solid rgba(255, 255, 255, 0.08); }
-    .hairline-b { border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
-    .hairline-t { border-top: 1px solid rgba(255, 255, 255, 0.08); }
-
-    @keyframes slideUpIn {
-      from { opacity: 0; transform: translateY(24px) scale(0.985); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes slideDownIn {
-      from { opacity: 0; transform: translateY(-24px) scale(0.985); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .anim-slide-up { animation: slideUpIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .anim-slide-down { animation: slideDownIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.94); }
-      to { opacity: 1; transform: scale(1); }
-    }
-    .anim-pop { animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-
-    @keyframes shakeX {
-      0%, 100% { transform: translateX(0); }
-      18% { transform: translateX(-7px); }
-      36% { transform: translateX(6px); }
-      54% { transform: translateX(-5px); }
-      72% { transform: translateX(4px); }
-      88% { transform: translateX(-2px); }
-    }
-    .anim-shake { animation: shakeX 0.38s ease-in-out; }
-
-    @keyframes successPulse {
-      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45); }
-      70% { box-shadow: 0 0 0 12px rgba(34, 197, 94, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
-    }
-    .anim-success-pulse { animation: successPulse 0.65s ease-out; }
-
-    @keyframes confettiFloat {
-      0% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
-      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.4) rotate(220deg); }
-    }
-    .confetti-dot {
-      position: fixed;
-      width: 7px;
-      height: 7px;
-      border-radius: 2px;
-      pointer-events: none;
-      z-index: 100;
-      animation: confettiFloat 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .accent-glow {
-      box-shadow: 0 8px 26px -6px rgba(156, 128, 247, 0.45);
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
     }
-    .safe-pb {
-      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 0 16px 28px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Header */
+    .header {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.03em;
+    }
+    .brand-accent { color: var(--accent); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      letter-spacing: 0.01em;
+    }
+    .badge.pro {
+      background: var(--accent-soft);
+      border-color: rgba(124, 58, 237, 0.35);
+      color: var(--accent);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .icon-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .icon-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* PWA Banner */
+    .pwa-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* Cards & Layout */
+    .view-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-bottom: 40px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    h1, h2 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    .muted {
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    /* Segmented Auth Switch */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-btn {
+      height: 36px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Inputs */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14.5px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .input::placeholder { color: var(--text-tertiary); }
+    .input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .error-msg {
+      background: var(--danger-soft);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      line-height: 1.4;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Subject Selection Grid */
+    .subject-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .subj-item {
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .subj-item:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .subj-item.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .subj-check {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 2.2;
+      opacity: 0;
+    }
+    .subj-item.selected .subj-check { opacity: 1; }
+
+    /* Feed Chips */
+    .chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: 0 0 auto;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover { color: var(--text); border-color: var(--border-strong); }
+    .chip.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: var(--bg);
+      font-weight: 600;
+    }
+
+    /* Question Card */
+    .subject-tag {
+      display: inline-flex;
+      align-self: flex-start;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+
+    .question-text {
+      font-size: 16px;
+      line-height: 1.5;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .video-wrap {
+      width: 100%;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #000;
+      border: 1px solid var(--border);
+    }
+    .video-wrap video {
+      width: 100%;
+      max-height: 360px;
+      display: block;
+    }
+
+    /* Answer Options */
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14.5px;
+      line-height: 1.4;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .option-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+    .option-btn .letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .option-btn.correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+    .option-btn.correct .letter {
+      background: var(--success);
+      border-color: var(--success);
+      color: #FFFFFF;
+    }
+    .option-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+    .option-btn.wrong .letter {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #FFFFFF;
+    }
+
+    /* Paywall Plans */
+    .plans {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .plan {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .plan.featured {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .plan-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-tertiary);
+    }
+    .plan.featured .plan-label { color: var(--accent); }
+    .plan-price {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+    }
+    .plan-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
     }
   </style>
 </head>
-<body class="bg-black text-[#F8FAFC] antialiased selection:bg-[#9C80F7]/30">
-
-  <!-- Mobile-First App Shell -->
-  <div id="app" class="relative w-full max-w-[460px] h-[100dvh] mx-auto bg-black sm:border-x sm:border-white/[0.08] flex flex-col overflow-hidden">
-
-    <!-- Minimal Top Header -->
-    <header class="shrink-0 z-20 bg-black/95 backdrop-blur-xl hairline-b px-3.5 pt-2.5 pb-2 space-y-2">
-      <div class="flex items-center justify-between gap-2">
-        <!-- Brand Logo -->
-        <div class="flex items-center gap-2 min-w-0">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#9C80F7] to-[#6D4CEB] flex items-center justify-center shadow-lg shadow-[#9C80F7]/25 shrink-0">
-            <svg class="w-4 h-4 text-black translate-x-[1px]" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
-          </div>
-          <div class="leading-none">
-            <div class="font-black text-[17px] tracking-tight text-white">UB<span class="text-[#9C80F7]">Tok</span></div>
-            <div class="text-[10px] font-medium text-[#94A3B8] mt-0.5">ҰБТ Нұсқа Талдау</div>
-          </div>
-        </div>
-
-        <!-- Daily Goal Pill -->
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btn-goal-pill" class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0E0E12] hairline text-xs font-bold text-white hover:bg-[#16161D] active:scale-95 transition overflow-hidden" title="Күндік мақсат">
-            <span id="goal-flame" class="text-sm leading-none">🔥</span>
-            <span id="goal-text" class="tabular-nums">0 / 15</span>
-            <div id="goal-mini-bar" class="absolute bottom-0 left-0 h-[2px] bg-[#9C80F7] transition-all duration-300" style="width: 0%;"></div>
-          </button>
-        </div>
+<body>
+  <div class="app">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="brand">
+        <svg width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M32 6L6 18L32 30L58 18L32 6Z" fill="#7C3AED"/>
+          <path d="M12 23V37C12 48.0457 20.9543 57 32 57C43.0457 57 52 48.0457 52 37V23L45 26.2V37C45 44.1797 39.1797 50 32 50C24.8203 50 19 44.1797 19 37V26.2L12 23Z" fill="currentColor"/>
+          <path d="M27 31L40 38.5L27 46V31Z" fill="#7C3AED"/>
+        </svg>
+        <span>UB<span class="brand-accent">Tok</span></span>
       </div>
 
-      <!-- Compact Subject Filter Bar + Mode Toggle -->
-      <div class="flex items-center gap-1.5">
-        <div id="subject-pills" class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
-        <button id="btn-mode-toggle" class="shrink-0 w-8 h-8 rounded-full bg-[#0E0E12] hairline flex items-center justify-center text-sm hover:bg-[#16161D] active:scale-90 transition" title="Рандом / Ретімен">
-          <span id="mode-icon">🎲</span>
+      <div class="header-actions">
+        <div id="statusBadge" class="badge hidden">0 / 20</div>
+
+        <button id="subjectsBtn" class="icon-btn hidden" aria-label="Менің пәндерім" title="Менің пәндерім">
+          <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="var(--surface)"/><circle cx="15" cy="12" r="2" fill="var(--surface)"/><circle cx="11" cy="18" r="2" fill="var(--surface)"/></svg>
+        </button>
+
+        <button id="themeBtn" class="icon-btn" aria-label="Тақырыпты ауыстыру" title="Тақырыпты ауыстыру"></button>
+
+        <button id="logoutBtn" class="icon-btn hidden" aria-label="Шығу" title="Шығу">
+          <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         </button>
       </div>
     </header>
 
-    <!-- ===================== TAB 1: FEED ===================== -->
-    <main id="view-feed" class="flex-1 flex flex-col min-h-0 relative overflow-hidden">
-      <div id="feed-scroll" class="flex-1 overflow-y-auto no-scrollbar px-3.5 py-3 flex flex-col">
-
-        <!-- Empty State -->
-        <div id="feed-empty" class="hidden flex-1 flex flex-col items-center justify-center text-center p-6 space-y-3">
-          <div class="text-4xl">🎉</div>
-          <div id="feed-empty-title" class="text-base font-extrabold text-white">Сұрақтар табылмады</div>
-          <p id="feed-empty-sub" class="text-xs text-[#94A3B8]">Басқа пәнді таңдаңыз немесе барлық сұрақтарға оралыңыз.</p>
-          <button id="btn-reset-filter" class="px-4 py-2.5 rounded-xl bg-[#9C80F7] text-black text-xs font-extrabold active:scale-95 transition">
-            Барлық сұрақтарға оралу
-          </button>
-        </div>
-
-        <!-- Main Interactive Question Card -->
-        <div id="question-card" class="flex-1 flex flex-col justify-between gap-3.5 pb-2 anim-slide-up">
-
-          <!-- TOP SECTION -->
-          <div class="space-y-3">
-            <!-- Meta Row -->
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-                <span id="q-subject" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#9C80F7]/15 text-[#9C80F7] border border-[#9C80F7]/25">География</span>
-                <span id="q-number" class="px-2 py-1 rounded-full text-[11px] font-bold bg-[#16161D] text-white/90">#1</span>
-                <span id="q-type-badge" class="px-2 py-1 rounded-full text-[10px] font-semibold bg-[#0E0E12] hairline text-[#94A3B8]">1 жауап</span>
-              </div>
-
-              <button id="btn-action-replay" class="w-8 h-8 rounded-xl bg-[#0E0E12] hairline flex items-center justify-center text-[#94A3B8] hover:text-white active:scale-90 transition shrink-0" title="Видеоны қайталау">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-              </button>
-            </div>
-
-            <!-- Collapsible Text Context -->
-            <div id="context-box" class="hidden rounded-2xl bg-[#0E0E12] hairline overflow-hidden">
-              <button id="btn-toggle-context" class="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-bold text-[#9C80F7] hover:bg-[#16161D] transition">
-                <span>📄 Контекстті оқу</span>
-                <svg id="icon-context-chevron" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
-              </button>
-              <div id="context-text-body" class="hidden px-3.5 pb-3 pt-1 text-xs leading-relaxed text-slate-300 border-t border-white/[0.06] whitespace-pre-line"></div>
-            </div>
-
-            <!-- Top Video Slot (for visual/map questions) -->
-            <div id="video-slot-top" class="hidden space-y-1.5"></div>
-
-            <!-- Question Text Block -->
-            <div class="p-4 rounded-2xl bg-[#0E0E12] hairline space-y-2">
-              <div id="q-topic-row" class="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#94A3B8]">
-                <span id="q-topic" class="truncate">Тақырып</span>
-                <span id="q-time-pill" class="shrink-0 font-mono text-[10px] px-2 py-0.5 rounded-md bg-black/60 text-slate-400">00:00</span>
-              </div>
-              <h1 id="q-text" class="text-[17px] leading-snug font-extrabold text-white">Жүктелуде...</h1>
-              <div id="q-author" class="text-[11px] text-[#64748B] font-medium"></div>
-            </div>
-          </div>
-
-          <!-- BOTTOM SECTION -->
-          <div class="space-y-3">
-            <!-- Options Container -->
-            <div id="options-container" class="space-y-2"></div>
-
-            <!-- Check Answer Button (Multi / Match) -->
-            <button id="btn-check-answer" class="hidden w-full py-3.5 rounded-2xl bg-[#9C80F7] hover:bg-[#8262F0] text-black font-extrabold text-sm accent-glow active:scale-[0.98] transition">
-              Жауапты тексеру
-            </button>
-
-            <!-- Reveal Without Answering -->
-            <button id="btn-reveal-answer" class="w-full py-2.5 rounded-xl bg-transparent text-xs font-semibold text-[#94A3B8] hover:text-white active:scale-[0.98] transition">
-              Жауапты білмеймін — талдауды көру
-            </button>
-
-            <!-- Feedback Banner + Explanation + Video -->
-            <div id="feedback-area" class="space-y-3 anim-pop hidden">
-              <div id="feedback-banner" class="px-3.5 py-3 rounded-2xl text-sm font-bold flex items-center justify-between gap-2 border">
-                <span id="feedback-text"></span>
-                <span id="feedback-badge" class="text-xs font-extrabold opacity-95 shrink-0"></span>
-              </div>
-
-              <div id="feedback-explanation" class="hidden px-3.5 py-2.5 rounded-2xl bg-[#0E0E12] hairline text-xs leading-relaxed text-slate-300"></div>
-
-              <!-- Bottom Video Slot -->
-              <div id="video-slot-bottom" class="hidden"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Fixed Thumb-Friendly Action Bar -->
-      <div id="feed-action-bar" class="shrink-0 z-10 bg-black/95 backdrop-blur-xl hairline-t px-3.5 py-2.5 flex items-center gap-2">
-        <button id="btn-prev-bar" class="w-11 h-11 rounded-2xl bg-[#0E0E12] hairline text-white font-bold text-base flex items-center justify-center hover:bg-[#16161D] active:scale-95 transition shrink-0" title="Алдыңғы сұрақ">
-          ←
-        </button>
-        <button id="btn-save-bar" class="w-11 h-11 rounded-2xl bg-[#0E0E12] hairline text-[#94A3B8] flex items-center justify-center hover:text-white hover:bg-[#16161D] active:scale-95 transition shrink-0" title="Сақтау">
-          <svg id="icon-save-bar" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
-        </button>
-        <button id="btn-share-bar" class="w-11 h-11 rounded-2xl bg-[#0E0E12] hairline text-[#94A3B8] flex items-center justify-center hover:text-white hover:bg-[#16161D] active:scale-95 transition shrink-0" title="Бөлісу">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13"></path></svg>
-        </button>
-        <button id="btn-next-primary" class="flex-1 h-11 rounded-2xl bg-[#9C80F7] hover:bg-[#8262F0] text-black font-extrabold text-sm accent-glow active:scale-[0.98] transition flex items-center justify-center gap-1.5">
-          <span>Келесі сұрақ →</span>
-        </button>
-      </div>
-    </main>
-
-    <!-- ===================== TAB 2: SAVED ===================== -->
-    <main id="view-saved" class="hidden flex-1 flex-col min-h-0 overflow-y-auto no-scrollbar p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-black text-white">Сақталған сұрақтар</h2>
-        <span id="saved-count-label" class="px-2.5 py-1 rounded-full bg-[#16161D] text-xs font-bold text-[#9C80F7]">0</span>
-      </div>
-      <div id="saved-list" class="space-y-2 pb-6"></div>
-    </main>
-
-    <!-- ===================== TAB 3: PROGRESS ===================== -->
-    <main id="view-progress" class="hidden flex-1 flex-col min-h-0 overflow-y-auto no-scrollbar p-4 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-black text-white">Прогресс</h2>
-        <span id="prog-streak-pill" class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-xs font-bold">🔥 0 қатар</span>
-      </div>
-
-      <!-- Daily Goal Card -->
-      <div class="p-4 rounded-2xl bg-[#0E0E12] hairline space-y-2.5">
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="text-xs font-semibold text-[#94A3B8]">Күндік мақсат</div>
-            <div id="prog-daily-title" class="text-lg font-black text-white mt-0.5">0 / 15 сұрақ</div>
-          </div>
-          <div id="prog-daily-pct" class="text-xl font-black text-[#9C80F7]">0%</div>
-        </div>
-        <div class="w-full h-2.5 rounded-full bg-[#16161D] overflow-hidden">
-          <div id="prog-daily-bar" class="h-full rounded-full bg-gradient-to-r from-[#9C80F7] to-[#C4B5FD] transition-all duration-500" style="width: 0%;"></div>
-        </div>
-      </div>
-
-      <!-- Stats Grid -->
-      <div class="grid grid-cols-3 gap-2">
-        <div class="p-3 rounded-2xl bg-[#0E0E12] hairline text-center">
-          <div id="stat-solved" class="text-lg font-black text-white">0</div>
-          <div class="text-[10px] font-semibold text-[#94A3B8] mt-0.5">Шешілді</div>
-        </div>
-        <div class="p-3 rounded-2xl bg-[#0E0E12] hairline text-center">
-          <div id="stat-accuracy" class="text-lg font-black text-[#22C55E]">0%</div>
-          <div class="text-[10px] font-semibold text-[#94A3B8] mt-0.5">Дәлдік</div>
-        </div>
-        <div class="p-3 rounded-2xl bg-[#0E0E12] hairline text-center">
-          <div id="stat-wrong" class="text-lg font-black text-[#EF4444]">0</div>
-          <div class="text-[10px] font-semibold text-[#94A3B8] mt-0.5">Қателер</div>
-        </div>
-      </div>
-
-      <!-- Subject Breakdown -->
-      <div id="subject-stats-list" class="space-y-2"></div>
-
-      <!-- Mistakes Drill -->
-      <button id="btn-drill-mistakes" class="w-full py-3 rounded-2xl bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444] font-bold text-xs hover:bg-[#EF4444]/20 active:scale-[0.98] transition">
-        🎯 Қателермен жұмыс істеу
+    <!-- PWA HINT -->
+    <div id="pwaBanner" class="pwa-banner hidden">
+      <span>Телефонға орнату: «Поделиться» → «На экран Домой»</span>
+      <button id="pwaClose" class="icon-btn" style="width:26px;height:26px;border:none;background:transparent;" aria-label="Жабу">
+        <svg viewBox="0 0 24 24" style="width:15px;height:15px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
-
-      <!-- Full Clickable Question List -->
-      <div class="space-y-2 pt-1">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">Барлық сұрақтар</h3>
-          <span id="prog-total-q" class="text-xs font-semibold text-[#94A3B8]">0 сұрақ</span>
-        </div>
-        <div id="all-questions-list" class="space-y-1.5"></div>
-      </div>
-
-      <!-- Reset Progress -->
-      <div class="pt-2 pb-6 hairline-t">
-        <button id="btn-reset-init" class="w-full py-2.5 rounded-xl bg-[#0E0E12] hairline text-xs font-bold text-[#EF4444] hover:bg-[#EF4444]/10 transition">
-          Прогрессті тазалау
-        </button>
-        <div id="reset-confirm-box" class="hidden p-3 rounded-xl bg-[#EF4444]/10 border border-[#EF4444]/30 space-y-2 anim-pop">
-          <p class="text-xs text-red-300 font-semibold text-center">Барлық жауаптар мен күндік мақсат өшірілсін бе?</p>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="btn-reset-cancel" class="py-2 rounded-lg bg-[#16161D] text-white text-xs font-bold">Жоқ</button>
-            <button id="btn-reset-confirm" class="py-2 rounded-lg bg-[#EF4444] text-white text-xs font-bold">Иә, тазалау</button>
-          </div>
-        </div>
-      </div>
-    </main>
-
-    <!-- ===================== BOTTOM NAVIGATION ===================== -->
-    <nav class="shrink-0 z-20 bg-black/95 backdrop-blur-xl hairline-t px-2 pt-1.5 safe-pb grid grid-cols-3 gap-1">
-      <button id="nav-feed" class="flex flex-col items-center justify-center py-1.5 rounded-xl transition active:scale-95 text-[#9C80F7]">
-        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path></svg>
-        <span class="text-[11px] font-bold mt-0.5">Лента</span>
-      </button>
-
-      <button id="nav-saved" class="relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[#94A3B8] hover:text-white transition active:scale-95">
-        <div class="relative">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
-          <span id="nav-saved-badge" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#9C80F7] text-black text-[10px] font-black flex items-center justify-center">0</span>
-        </div>
-        <span class="text-[11px] font-bold mt-0.5">Сақталған</span>
-      </button>
-
-      <button id="nav-progress" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[#94A3B8] hover:text-white transition active:scale-95">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-        <span class="text-[11px] font-bold mt-0.5">Прогресс</span>
-      </button>
-    </nav>
-
-    <!-- Toast Notification -->
-    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#16161D] border border-[#9C80F7]/45 text-white text-xs font-bold shadow-2xl whitespace-nowrap anim-pop">
-      Хабарлама
     </div>
+
+    <!-- AUTH SCREEN -->
+    <section id="authView" class="view-center hidden">
+      <div class="card">
+        <div class="segmented">
+          <button id="tabLogin" class="seg-btn active" type="button">Кіру</button>
+          <button id="tabSignup" class="seg-btn" type="button">Тіркелу</button>
+        </div>
+
+        <div class="card-header">
+          <h1 id="authTitle">Аккаунтқа кіру</h1>
+          <p class="muted">ҰБТ сұрақтарын қысқа видео-талдау форматында шешіңіз.</p>
+        </div>
+
+        <div class="field-group">
+          <input id="emailInput" class="input" type="email" placeholder="Email поштаңыз" autocomplete="email" />
+          <input id="passInput" class="input" type="password" placeholder="Құпия сөз (кемі 6 таңба)" autocomplete="current-password" />
+        </div>
+
+        <div id="authError" class="error-msg hidden"></div>
+
+        <button id="authSubmitBtn" class="btn" type="button">Кіру</button>
+      </div>
+    </section>
+
+    <!-- SUBJECT SELECTION SCREEN -->
+    <section id="subjectsView" class="card hidden">
+      <div class="card-header">
+        <div class="card-title-row">
+          <h2>5 пәніңді таңда</h2>
+          <span id="subjCounter" class="badge">0 / 5</span>
+        </div>
+        <p class="muted">Лентада тек сен таңдаған ҰБТ пәндерінің сұрақтары көрсетіледі.</p>
+      </div>
+
+      <div id="subjectGrid" class="subject-grid"></div>
+      <div id="subjectError" class="error-msg hidden"></div>
+      <button id="saveSubjectsBtn" class="btn" type="button">Сақтау және бастау</button>
+    </section>
+
+    <!-- FEED SCREEN -->
+    <main id="feedView" class="hidden">
+      <div id="categoryChips" class="chips"></div>
+
+      <div id="questionCard" class="card">
+        <span id="qSubject" class="subject-tag">Пән</span>
+        <div id="qText" class="question-text">Сұрақ жүктелуде...</div>
+
+        <div id="videoWrap" class="video-wrap hidden">
+          <video id="qVideo" controls playsinline preload="metadata"></video>
+        </div>
+
+        <div id="optionsList" class="options"></div>
+
+        <button id="nextBtn" class="btn hidden" type="button">
+          <span>Келесі сұрақ</span>
+          <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- PAYWALL SCREEN -->
+    <section id="paywallView" class="view-center hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2>Тегін 20 сұрақ аяқталды</h2>
+          <p class="muted">Шексіз видео-талдаулар мен барлық пәндерге қол жеткізу үшін PRO қосыңыз.</p>
+        </div>
+
+        <div class="plans">
+          <div class="plan">
+            <span class="plan-label">Айлық</span>
+            <span class="plan-price">2 990 ₸</span>
+            <span class="plan-desc">1 айға шексіз</span>
+          </div>
+          <div class="plan featured">
+            <span class="plan-label">Тиімді</span>
+            <span class="plan-price">4 990 ₸</span>
+            <span class="plan-desc">Мәңгілікке</span>
+          </div>
+        </div>
+
+        <a id="telegramPayBtn" class="btn" target="_blank" rel="noopener">
+          <span>Telegram арқылы PRO алу</span>
+          <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+        </a>
+        <p class="muted" style="text-align:center;font-size:12.5px;">Төлемнен кейін PRO бірнеше минут ішінде қосылады.</p>
+      </div>
+    </section>
   </div>
 
   <script>
-    // =========================================================================
-    // 1. BUILT-IN DEFAULT DATASET (ALL 40 FULL GEOGRAPHY QUESTIONS)
-    // =========================================================================
-    const DEFAULT_QUESTIONS_RAW = [
-      {"q":1,"start":"03:43","end":"04:21","answer":"B","topic":"Анықтамалық мәліметтер","question":"Анықтамалық мәліметтің әліпби тәртібімен орналасуы","options":{"A":"баяндама","B":"энциклопедия","C":"классификация","D":"дерекқор"},"hasImage":false},
-      {"q":2,"start":"04:22","end":"05:08","answer":"B","topic":"Зерттеу нәтижелерін ұсыну","question":"Зерттеу нәтижелерін ұсынудың көрнекілік формаларының бірі","options":{"A":"реферат","B":"модель","C":"статистикалық есеп","D":"зерттеу мақаласы"},"hasImage":false},
-      {"q":3,"start":"05:09","end":"06:04","answer":"B","topic":"Картаның математикалық негіздері","question":"Тақырыптық картаның математикалық негіздерінің бірі","options":{"A":"картографиялық тор","B":"геодезиялық деректер","C":"ендік пен бойлық","D":"шартты белгілер"},"hasImage":false},
-      {"q":4,"start":"06:05","end":"07:26","answer":"D","topic":"Сандық карталар","question":"Сандық карталарда берілетін синтаксистік ақпарат","options":{"A":"географиялық номенклатура","B":"кеңістіктік координата","C":"биіктік көрсеткіштері","D":"су айдыны"},"hasImage":false},
-      {"q":5,"start":"07:27","end":"09:57","answer":"D","topic":"Тұрақты даму тұжырымдамасы","question":"Тұрақты даму тұжырымдамасының негізгі ережелері қабылданған ел","options":{"A":"Финляндия","B":"Норвегия","C":"Германия","D":"Бразилия"},"hasImage":false},
-      {"q":6,"start":"09:58","end":"13:01","answer":"B","topic":"Климаттық белдеулер","question":"Жыл бойы ыстық, ылғалды климаттық белдеу","options":{"A":"субтропиктік","B":"экваторлық","C":"полярлық","D":"қоңыржай"},"hasImage":false},
-      {"q":7,"start":"13:02","end":"15:00","answer":"B","topic":"Өзен сағасы (Эстуарий)","question":"Теңіз суының өзен аңғарына тереңдеп енуінен пайда болатын терең шығанақтар","options":{"A":"лагуна","B":"эстуарий","C":"түбек","D":"бұғаз"},"hasImage":false},
-      {"q":8,"start":"15:01","end":"18:04","answer":"C","topic":"Биосфера заттары","question":"Биогенді затқа жатады","options":{"A":"кварц","B":"силикат","C":"тас көмір","D":"қиыршық тас"},"hasImage":false},
-      {"q":9,"start":"18:05","end":"20:08","answer":"B","topic":"Зоналылық заңдылығы","question":"Географиялық қабықтың зоналылық заңдылығын негіздеген ғалым","options":{"A":"А. Гумбольдт","B":"В. Докучаев","C":"Л. Берг","D":"Э. Реклю"},"hasImage":false},
-      {"q":10,"start":"20:09","end":"22:17","answer":"A","topic":"Суды үнемдеу технологиясы","question":"Суды үнемдеу технологиясының бірі","options":{"A":"тамшылатып суару","B":"бөгендер санын көбейту","C":"каналдар салу","D":"су арналарын қазу"},"hasImage":false},
-      {"q":11,"start":"22:18","end":"23:03","answer":"C","topic":"Тіл топтары","question":"Якуттер мен хакастар жататын тіл тобы","options":{"A":"Тұңғыс-манжүр","B":"Фин-угор","C":"Түркі","D":"Моңғол"},"hasImage":false},
-      {"q":12,"start":"23:04","end":"23:44","answer":"B","topic":"Қазақстан халқы Ассамблеясы","question":"Қазақстан халқы Ассамблеясы құрылған жыл","options":{"A":"1994 ж","B":"1995 ж","C":"1996 ж","D":"1998 ж"},"hasImage":false},
-      {"q":13,"start":"23:45","end":"24:37","answer":"C","topic":"Халық санының өсуі","question":"Бір жылдағы халық санының өткен жылғы халық санына қатынасы","options":{"A":"көші-қон коэффициенті","B":"туу коэффициенті","C":"өсу коэффициенті","D":"табиғи өсім коэффициенті"},"hasImage":false},
-      {"q":14,"start":"24:38","end":"28:00","answer":"B","topic":"Депопуляция","question":"Дүниежүзіндегі депопуляция тән елдер","options":{"A":"Жапония, Италия","B":"Сербия, Болгария","C":"Испания, Греция","D":"АҚШ, Бразилия"},"hasImage":false},
-      {"q":15,"start":"28:01","end":"29:41","answer":"B","topic":"Қара металлургия","question":"Қара металлургияның кәсіпорындары орналасқан облыстар","options":{"A":"Шығыс Қазақстан, Қызылорда","B":"Қостанай, Қарағанды","C":"Атырау, Батыс Қазақстан","D":"Жамбыл, Ақтөбе"},"hasImage":false},
-      {"q":16,"start":"29:42","end":"32:00","answer":"A","topic":"Теміржол көлігі","question":"Теміржолдың ұзындығы бойынша жетекші ел","options":{"A":"АҚШ","B":"Қытай","C":"Ресей","D":"Канада"},"hasImage":false},
-      {"q":17,"start":"32:01","end":"34:12","answer":"A","topic":"Жас-жыныстық пирамида","question":"Берілген жас-жыныстық пирамида түріне тән сипаттама","options":{"A":"балалар санының артуы","B":"егде адамдар санының өсуі","C":"туу көрсеткішінің төмендеуі","D":"табиғи өсімнің баяу төмендеуі"},"hasImage":true},
-      {"q":18,"start":"34:13","end":"34:54","answer":"D","topic":"Жанартау құрылымы","question":"5 санымен берілген жанартау құрылымына тән сипаттама","options":{"A":"магма резервуары","B":"магма арнасы","C":"жер бетіне шығындылар","D":"жанартаулық кратер"},"hasImage":true},
-      {"q":19,"start":"35:50","end":"38:31","answer":"B","topic":"ЖІӨ құрылымы","question":"Деректер тиесілі ел (ЖІӨ құрылымы, %: ауылшаруашылығы – 60,2; өнеркәсіп – 7,4; қызмет көрсету – 32,4)","options":{"A":"Қытай","B":"Сомали","C":"Канада","D":"Аустралия"},"hasImage":false},
-      {"q":20,"start":"38:32","end":"40:00","answer":"A","topic":"Қазақстан өзендері","question":"Картада 5 санымен берілген өзенге тән сипаттама","options":{"A":"таулы жерлерден бастау алады","B":"сағасы эстуарий тәрізді","C":"жайылмасы кең","D":"сыртқы алап өзендеріне жатады"},"hasImage":true},
-      {"q":21,"start":"40:01","end":"42:41","answer":"C","topic":"Тундра өсімдіктері","question":"Картада ерекше түспен берілген климаттық белдеуге тән өсімдік","options":{"A":"шырша","B":"жусан","C":"мүк","D":"бетеге"},"hasImage":true},
-      {"q":22,"start":"42:42","end":"44:45","answer":"C","topic":"Аграрлы-шикізатты елдер","question":"Тропиктік дақылдарды нарыққа шығаруға маманданған аграрлы-шикізатты ел","options":{"A":"Монғолия","B":"Чили","C":"Кот-д'Ивуар","D":"Франция"},"hasImage":false},
-      {"q":23,"start":"44:46","end":"45:20","answer":"D","topic":"Қазақстан облыстары","question":"Қазақстандағы аумағы ең үлкен облыс","options":{"A":"Қарағанды","B":"Абай","C":"Қызылорда","D":"Ақтөбе"},"hasImage":true},
-      {"q":24,"start":"45:21","end":"47:32","answer":"B","topic":"Экономикалық одақтар","question":"Бразилия мемлекеті мүше экономикалық топ","options":{"A":"Еуроаймақ","B":"БРИКС","C":"\"Үлкен жетілік\"","D":"Азия-Тынық мұхиты елдері"},"hasImage":false},
-      {"q":25,"start":"47:33","end":"48:08","answer":"A","topic":"Нарық жағдайы","question":"Сұраныс пен ұсыныстың арақатынасы","options":{"A":"нарық жағдайы","B":"тауарлық ұсыныс","C":"баға қалыптасу","D":"бәсекелестік қабілет"},"hasImage":false},
-      {"q":26,"start":"48:27","end":"48:48","answer":"C","topic":"Ұлыбритания географиясы","question":"Ұлыбритания аралдары орналасқан мұхит","options":{"A":"Солтүстік Мұзды","B":"Үнді","C":"Атлант","D":"Тынық"},"hasImage":false},
-      {"q":27,"start":"48:49","end":"49:21","answer":"C","topic":"Ұлыбритания мұнай өндірісі","question":"Ұлыбританияның мұнай өндіретін теңізі","options":{"A":"Баренц","B":"Норвег","C":"Солтүстік","D":"Жерорта"},"hasImage":false},
-      {"q":28,"start":"49:22","end":"50:13","answer":"B","topic":"Ұлыбритания тарихи аумақтары","question":"Ұлыбританияның тарихи-аумақтар саны","options":{"A":"2","B":"4","C":"5","D":"7"},"hasImage":false},
-      {"q":29,"start":"50:14","end":"50:56","answer":"B","topic":"Ұлыбритания ауыл шаруашылығы","question":"Ұлыбританияның ауыл шаруашылығы үшін ең қолайлы аймағы","options":{"A":"Шотландияның таулы аймақтары","B":"Англияның оңтүстік бөліктері","C":"Солтүстік Ирландияның батпақты жерлері","D":"Уэльстің батыс жағалауы"},"hasImage":false},
-      {"q":30,"start":"50:57","end":"52:06","answer":"A","topic":"Ұлыбритания халықаралық ұйымдары","question":"Ұлыбритания мүше халықаралық ұйым","options":{"A":"Үлкен жетілік","B":"Еуропалық Одақ","C":"НАФТА","D":"Шенген зонасы"},"hasImage":false},
-      {"q":31,"start":"52:07","end":"53:02","answer":"A, B, C","topic":"Физикалық география салалары","question":"Физикалық географияның салалары","options":{"A":"геоморфология","B":"климатология","C":"биогеография","D":"геоэкология","E":"рекреациялық","F":"геоглобалистика"},"hasImage":false},
-      {"q":32,"start":"53:03","end":"54:31","answer":"A","topic":"ГАЖ бағдарламалары","question":"Кеңістіктік мәліметтер сақталатын бағдарламалар","options":{"A":"ARC","B":"Oracle","C":"INFO","D":"DMT","E":"ESRI","F":"Adobe"},"hasImage":false},
-      {"q":33,"start":"54:32","end":"56:15","answer":"A, B","topic":"Түсті металлургия факторлары","question":"Түсті металлургия кәсіпорындарын орналастыру факторлары","options":{"A":"табиғи-ресурстық","B":"отын-энергетикалық","C":"қызмет көрсету","D":"көлік инфрақұрылымы","E":"еңбек ресурстары","F":"экологиялық жағдаят"},"hasImage":false},
-      {"q":34,"start":"56:16","end":"57:36","answer":"A, B, E","topic":"Мұғалжар табиғат зоналары","question":"4 санымен берілген табиғи аудан орналасқан зоналар","options":{"A":"дала","B":"шөл","C":"тундра","D":"тайга","E":"шөлейт","F":"пампа"},"hasImage":true},
-      {"q":35,"start":"57:37","end":"58:22","answer":"B, C, F","topic":"Туу коэффициенті","question":"Туу коэффициенті ең төменгі облыстар","options":{"A":"Ақтөбе","B":"Қостанай","C":"Павлодар","D":"Ақмола","E":"Түркістан","F":"Солтүстік Қазақстан"},"hasImage":true},
-      {"q":36,"start":"58:23","end":"01:00:10","answer":"1-D, 2-C","topic":"Қатпарлықтар мен нысандар","question":"Географиялық нысан мен қатпарлықты сәйкестендіріңіз: 1. Шығыс Еуропа жазығы; 2. Мұғалжар тауы","options":{"A":"мезозой","B":"альпі","C":"герцин","D":"байкал"},"hasImage":false},
-      {"q":37,"start":"01:00:11","end":"01:02:13","answer":"1-A, 2-C","topic":"Шаруашылық салалары","question":"Шаруашылық саласы мен шаруашылық түрлерін сәйкестендіріңіз: 1. қызмет көрсету; 2. өңдеуші өнеркәсіп","options":{"A":"емхана","B":"хром кені","C":"машина жасау","D":"дәнді дақыл"},"hasImage":false},
-      {"q":38,"start":"01:02:14","end":"01:03:46","answer":"1-B, 2-A","topic":"Жел түрлері","question":"Жел мен сипаттаманы сәйкестендіріңіз: 1. пассат; 2. бриз","options":{"A":"тәулігіне бағытын екі рет ауыстырады","B":"тропиктік белдеуден экваторға соғады","C":"жылына бағытын екі рет ауыстырады","D":"тропиктік белдеуден қоңыржайға соғады"},"hasImage":false},
-      {"q":39,"start":"01:03:47","end":"01:04:42","answer":"1-B, 2-A","topic":"Қазақстан кен орындары","question":"Кен орны мен табиғи ауданды сәйкестендіріңіз: 1. Жетібай; 2. Кемпірсай","options":{"A":"Мұғалжар","B":"Маңғыстау","C":"Сарыарқа","D":"Батыс Сібір"},"hasImage":false},
-      {"q":40,"start":"01:04:43","end":"01:07:30","answer":"1-D, 2-A","topic":"Ұлттық діндер және елдер","question":"Ұлттық дін мен сол дінді ұстанатын ел жататын экономикалық топты сәйкестендіріңіз: 1. иудаизм; 2. индуизм","options":{"A":"жетекші дамушы","B":"Мұнай экспорттаушы","C":"Жалға пәтер беруші","D":"Қоныс аударушы"},"hasImage":false}
+    const SUPABASE_URL = 'https://rmcgqsqnfewgcydzqdyj.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_m1qIKYdIMMIj9ohSyvSmWg_7C8MJ8AH';
+    const TELEGRAM_USER = 'symbat_ubtok';
+    const FREE_LIMIT = 20;
+
+    const ICON_SUN = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+    const ICON_MOON = '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    const ICON_CHECK = '<svg class="subj-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
+
+    const ALL_SUBJECTS = [
+      'Қазақстан тарихы',
+      'Мат. сауаттылық',
+      'Оқу сауаттылығы',
+      'Математика',
+      'Физика',
+      'Информатика',
+      'Биология',
+      'Химия',
+      'География',
+      'Ағылшын тілі',
+      'Дүниежүзі тарихы',
+      'Құқық негіздері',
+      'Қазақ тілі',
+      'Қазақ әдебиеті'
     ];
 
-    // =========================================================================
-    // 2. APPLICATION STATE & STORAGE KEYS
-    // =========================================================================
-    const STORAGE_KEYS = {
-      progress: 'ubtok_progress_v2',
-      bookmarks: 'ubtok_bookmarks_v2',
-      meta: 'ubtok_meta_v2'
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentUser = null;
+    let profile = null;
+    let isSignUp = false;
+    let tempSelectedSubjects = [];
+    let activeFilters = [];
+    let questionsPool = [];
+    let currentQuestion = null;
+    let answeredCurrent = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    // Theme
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      $('themeBtn').innerHTML = theme === 'dark' ? ICON_SUN : ICON_MOON;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#09090B' : '#F4F4F6');
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('ubtok_theme') || 'dark';
+      applyTheme(saved);
+    }
+
+    $('themeBtn').onclick = () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('ubtok_theme', next);
+      applyTheme(next);
     };
 
-    const DAILY_GOAL_TARGET = 15;
-    const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
-
-    const state = {
-      questions: [],
-      queue: [],
-      currentIndex: 0,
-      selectedSubject: 'ALL',
-      mistakesOnly: false,
-      randomMode: true,
-      activeTab: 'feed',
-      muted: false,
-      cardAnswered: false,
-      selectedMulti: new Set(),
-      selectedMatch: { '1': null, '2': null },
-      progress: {},
-      bookmarks: new Set(),
-      meta: {
-        dailyDate: '',
-        dailyCount: 0,
-        streak: 0
-      }
+    // PWA
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+    if (!isStandalone && !localStorage.getItem('ubtok_pwa_dismissed')) {
+      $('pwaBanner').classList.remove('hidden');
+    }
+    $('pwaClose').onclick = () => {
+      $('pwaBanner').classList.add('hidden');
+      localStorage.setItem('ubtok_pwa_dismissed', '1');
     };
 
-    // =========================================================================
-    // 3. HELPERS
-    // =========================================================================
-    function getTodayStr() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-
-    function parseTimeToSec(val) {
-      if (typeof val === 'number' && !isNaN(val)) return Math.max(0, Math.floor(val));
-      if (typeof val !== 'string') return 0;
-      const clean = val.trim();
-      if (/^\d+$/.test(clean)) return parseInt(clean, 10);
-      const parts = clean.split(':').map(n => parseInt(n, 10) || 0);
-      if (parts.length === 2) return parts[0] * 60 + parts[1];
-      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-      return 0;
-    }
-
-    function formatSecToTime(sec) {
-      const s = Math.max(0, Math.floor(sec));
-      const h = Math.floor(s / 3600);
-      const m = Math.floor((s % 3600) / 60);
-      const rem = s % 60;
-      const pad = n => String(n).padStart(2, '0');
-      return h > 0 ? `${pad(h)}:${pad(m)}:${pad(rem)}` : `${pad(m)}:${pad(rem)}`;
-    }
-
-    function detectQuestionType(answerStr, optionsObj, explicitType) {
-      const ans = String(answerStr || '').trim().toUpperCase();
-      if (/\d\s*-\s*[A-Z]/.test(ans)) return 'match';
-      const optKeys = optionsObj ? Object.keys(optionsObj) : [];
-      if (explicitType === 'multiple' || explicitType === 'multi' || ans.includes(',') || optKeys.length > 4) return 'multi';
-      return 'single';
-    }
-
-    function parseCorrectAnswer(answerStr, type) {
-      const raw = String(answerStr || '').trim().toUpperCase();
-      if (type === 'match') {
-        const map = {};
-        raw.split(',').forEach(pair => {
-          const m = pair.trim().match(/^(\d+)\s*-\s*([A-Z])$/);
-          if (m) map[m[1]] = m[2];
-        });
-        return map;
-      }
-      if (type === 'multi') {
-        return raw.split(/[\s,;]+/).map(s => s.trim()).filter(Boolean);
-      }
-      return raw;
-    }
-
-    function normalizeQuestion(item, defaults = {}) {
-      const videoId = item.videoId || defaults.videoId || 'tCtSmB6Zi4o';
-      const videoUrl = item.videoUrl || '';
-      const subject = item.subject || defaults.subject || 'География';
-      const author = item.author || defaults.author || (subject === 'География' ? 'Нұрболат ағай • JUZ40' : 'ҰБТ Нұсқа Талдау');
-      const idMatch = typeof item.id === 'string' ? item.id.match(/(\d+)$/) : null;
-      const qNum = Number(item.q) || (idMatch ? Number(idMatch[1]) : (defaults.fallbackIndex || 1));
-
-      const startSec = parseTimeToSec(item.start);
-      const endSec = Math.max(startSec + 5, parseTimeToSec(item.end));
-
-      // Support both Array ["A text", "B text"] and Object {"A": "...", "B": "..."}
-      let options = { A: '', B: '', C: '', D: '' };
-      if (Array.isArray(item.options)) {
-        options = {};
-        item.options.forEach((optText, i) => {
-          if (LETTERS[i]) options[LETTERS[i]] = String(optText);
-        });
-      } else if (item.options && typeof item.options === 'object') {
-        options = item.options;
-      }
-
-      // Support both "answer": "B" and "correct": [1]
-      let answerStr = '';
-      if (item.answer !== undefined && item.answer !== null && String(item.answer).trim() !== '') {
-        answerStr = String(item.answer).trim().toUpperCase();
-      } else if (Array.isArray(item.correct)) {
-        answerStr = item.correct.map(idx => LETTERS[Number(idx)]).filter(Boolean).join(', ');
-      }
-
-      const type = detectQuestionType(answerStr, options, item.type);
-
-      return {
-        id: item.id || `${videoId}_q${qNum}`,
-        q: qNum,
-        videoId,
-        videoUrl,
-        subject,
-        author,
-        topic: item.topic || '',
-        question: item.question || item.topic || `Сұрақ #${qNum}`,
-        contextText: item.contextText || item.context || '',
-        explanation: item.explanation || '',
-        options,
-        answer: answerStr,
-        type,
-        start: formatSecToTime(startSec),
-        end: formatSecToTime(endSec),
-        startSec,
-        endSec,
-        hasImage: Boolean(item.hasImage)
-      };
-    }
-
-    function copyTextFallback(text) {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        const ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        return ok;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
-    }
-
-    function spawnConfetti() {
-      const colors = ['#9C80F7', '#22C55E', '#FBBF24', '#38BDF8', '#F472B6'];
-      const cx = window.innerWidth / 2;
-      const cy = window.innerHeight * 0.45;
-      for (let i = 0; i < 20; i++) {
-        const dot = document.createElement('div');
-        dot.className = 'confetti-dot';
-        dot.style.left = `${cx}px`;
-        dot.style.top = `${cy}px`;
-        dot.style.backgroundColor = colors[i % colors.length];
-        const angle = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.4;
-        const dist = 60 + Math.random() * 90;
-        dot.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
-        dot.style.setProperty('--ty', `${Math.sin(angle) * dist - 30}px`);
-        document.body.appendChild(dot);
-        setTimeout(() => dot.remove(), 800);
-      }
-    }
-
-    // =========================================================================
-    // 4. STORAGE & DATA LOADING (MULTI-SUBJECT)
-    // =========================================================================
-    function loadLocalMeta() {
-      try {
-        const savedProg = localStorage.getItem(STORAGE_KEYS.progress);
-        if (savedProg) state.progress = JSON.parse(savedProg) || {};
-
-        const savedBm = localStorage.getItem(STORAGE_KEYS.bookmarks);
-        if (savedBm) state.bookmarks = new Set(JSON.parse(savedBm) || []);
-
-        const savedMeta = localStorage.getItem(STORAGE_KEYS.meta);
-        if (savedMeta) {
-          const parsed = JSON.parse(savedMeta);
-          state.meta = {
-            dailyDate: parsed.dailyDate || getTodayStr(),
-            dailyCount: Number(parsed.dailyCount) || 0,
-            streak: Number(parsed.streak) || 0
-          };
-        }
-
-        const today = getTodayStr();
-        if (state.meta.dailyDate !== today) {
-          state.meta.dailyDate = today;
-          state.meta.dailyCount = 0;
-        }
-      } catch (e) {
-        console.warn('LocalStorage read error:', e);
-      }
-    }
-
-    function saveLocalState() {
-      try {
-        localStorage.setItem(STORAGE_KEYS.progress, JSON.stringify(state.progress));
-        localStorage.setItem(STORAGE_KEYS.bookmarks, JSON.stringify([...state.bookmarks]));
-        localStorage.setItem(STORAGE_KEYS.meta, JSON.stringify(state.meta));
-      } catch (e) {
-        console.warn('LocalStorage save error:', e);
-      }
-    }
-
-    function loadBuiltInQuestionsSync() {
-      state.questions = DEFAULT_QUESTIONS_RAW.map((item, idx) =>
-        normalizeQuestion(item, { fallbackIndex: idx + 1 })
-      );
-    }
-
-    async function loadExternalSubjectsInBackground() {
-      if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
-
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 4000);
-
-      try {
-        const res = await fetch('./data/subjects.json', { cache: 'no-store', signal: controller.signal });
-        clearTimeout(timeoutId);
-        if (!res.ok) return;
-
-        const subjects = await res.json();
-        if (!Array.isArray(subjects) || subjects.length === 0) return;
-
-        const byId = new Map(state.questions.map(q => [q.id, q]));
-        let addedAny = false;
-
-        for (const sub of subjects) {
-          if (sub.embedded || !sub.file) continue;
-          try {
-            const path = sub.file.startsWith('./') || sub.file.startsWith('/') ? sub.file : `./${sub.file}`;
-            const qRes = await fetch(path, { cache: 'no-store' });
-            if (qRes.ok) {
-              const arr = await qRes.json();
-              if (Array.isArray(arr)) {
-                arr.forEach((item, idx) => {
-                  const norm = normalizeQuestion(item, {
-                    subject: sub.name || item.subject,
-                    videoId: sub.videoId || item.videoId,
-                    author: sub.author || item.author,
-                    fallbackIndex: idx + 1
-                  });
-                  byId.set(norm.id, norm);
-                  addedAny = true;
-                });
-              }
-            }
-          } catch (_) {}
-        }
-
-        if (addedAny) {
-          const curId = getCurrentQuestion()?.id || null;
-          state.questions = Array.from(byId.values());
-          rebuildQueue(curId);
-          renderSubjectPills();
-          if (state.activeTab === 'progress') renderProgressView();
-        }
-      } catch (_) {
-        clearTimeout(timeoutId);
-      }
-    }
-
-    // =========================================================================
-    // 5. QUEUE & FILTERING
-    // =========================================================================
-    function getFilteredQuestions() {
-      return state.questions.filter(q => {
-        if (state.selectedSubject !== 'ALL' && q.subject !== state.selectedSubject) return false;
-        if (state.mistakesOnly) {
-          const p = state.progress[q.id];
-          if (!p || p.status !== 'wrong') return false;
-        }
-        return true;
+    function showView(viewId) {
+      ['authView', 'subjectsView', 'feedView', 'paywallView'].forEach((id) => {
+        $(id).classList.toggle('hidden', id !== viewId);
       });
     }
 
-    function rebuildQueue(targetId = null) {
-      const filtered = getFilteredQuestions();
-      if (filtered.length === 0) {
-        state.queue = [];
-        state.currentIndex = 0;
+    function updateHeader() {
+      const loggedIn = Boolean(currentUser && profile);
+      $('statusBadge').classList.toggle('hidden', !loggedIn);
+      $('subjectsBtn').classList.toggle('hidden', !loggedIn);
+      $('logoutBtn').classList.toggle('hidden', !loggedIn);
+
+      if (loggedIn) {
+        if (profile.is_pro) {
+          $('statusBadge').textContent = 'PRO';
+          $('statusBadge').classList.add('pro');
+        } else {
+          $('statusBadge').textContent = `${profile.answered_count} / ${FREE_LIMIT}`;
+          $('statusBadge').classList.remove('pro');
+        }
+      }
+    }
+
+    // Auth Tabs
+    function setAuthMode(signup) {
+      isSignUp = signup;
+      $('tabLogin').classList.toggle('active', !signup);
+      $('tabSignup').classList.toggle('active', signup);
+      $('authTitle').textContent = signup ? 'Жаңа аккаунт ашу' : 'Аккаунтқа кіру';
+      $('authSubmitBtn').textContent = signup ? 'Тіркелу' : 'Кіру';
+      $('authError').classList.add('hidden');
+    }
+    $('tabLogin').onclick = () => setAuthMode(false);
+    $('tabSignup').onclick = () => setAuthMode(true);
+
+    $('authSubmitBtn').onclick = async () => {
+      const email = $('emailInput').value.trim();
+      const password = $('passInput').value;
+      $('authError').classList.add('hidden');
+
+      if (!email || password.length < 6) {
+        $('authError').textContent = 'Email және кемі 6 таңбалы құпия сөз енгізіңіз.';
+        $('authError').classList.remove('hidden');
         return;
       }
 
-      if (state.randomMode) {
-        const priority = [];
-        const rest = [];
-        filtered.forEach(q => {
-          const p = state.progress[q.id];
-          if (!p || p.status === 'wrong') priority.push(q);
-          else rest.push(q);
-        });
-        const shuffle = arr => {
-          const copy = [...arr];
-          for (let i = copy.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [copy[i], copy[j]] = [copy[j], copy[i]];
+      $('authSubmitBtn').disabled = true;
+      const res = isSignUp
+        ? await sb.auth.signUp({ email, password })
+        : await sb.auth.signInWithPassword({ email, password });
+      $('authSubmitBtn').disabled = false;
+
+      if (res.error) {
+        $('authError').textContent = res.error.message;
+        $('authError').classList.remove('hidden');
+        return;
+      }
+
+      await bootstrapSession();
+    };
+
+    $('logoutBtn').onclick = async () => {
+      await sb.auth.signOut();
+      currentUser = null;
+      profile = null;
+      updateHeader();
+      showView('authView');
+    };
+
+    // Subjects
+    function renderSubjectsGrid() {
+      $('subjCounter').textContent = `${tempSelectedSubjects.length} / 5`;
+      const grid = $('subjectGrid');
+      grid.innerHTML = '';
+
+      ALL_SUBJECTS.forEach((subj) => {
+        const selected = tempSelectedSubjects.includes(subj);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'subj-item' + (selected ? ' selected' : '');
+        btn.innerHTML = `<span>${subj}</span>${ICON_CHECK}`;
+        btn.onclick = () => {
+          if (selected) {
+            tempSelectedSubjects = tempSelectedSubjects.filter((s) => s !== subj);
+          } else if (tempSelectedSubjects.length < 5) {
+            tempSelectedSubjects.push(subj);
           }
-          return copy;
+          renderSubjectsGrid();
         };
-        state.queue = [...shuffle(priority), ...shuffle(rest)];
-      } else {
-        state.queue = [...filtered].sort((a, b) => a.q - b.q);
-      }
-
-      if (targetId) {
-        const idx = state.queue.findIndex(q => q.id === targetId);
-        state.currentIndex = idx >= 0 ? idx : 0;
-      } else {
-        state.currentIndex = 0;
-      }
+        grid.appendChild(btn);
+      });
     }
 
-    function getCurrentQuestion() {
-      if (!state.queue.length) return null;
-      return state.queue[state.currentIndex] || state.queue[0];
-    }
+    $('subjectsBtn').onclick = () => {
+      tempSelectedSubjects = [...(profile.selected_subjects || [])];
+      renderSubjectsGrid();
+      showView('subjectsView');
+    };
 
-    // =========================================================================
-    // 6. VIDEO PLAYER BUILDER (R2 HTML5 AD-FREE + YOUTUBE FALLBACK)
-    // =========================================================================
-    function buildVideoPlayerHTML(q, autoplay = true, isVisualHint = false) {
-      const watchUrl = `https://www.youtube.com/watch?v=${q.videoId}&t=${q.startSec}s`;
-
-      // 1) Приоритет: прямой MP4-клип из Cloudflare R2 (0% рекламы)
-      if (q.videoUrl) {
-        return `
-          <div class="rounded-2xl overflow-hidden bg-[#0E0E12] hairline">
-            ${isVisualHint ? `
-              <div class="px-3 py-1.5 bg-[#9C80F7]/15 border-b border-[#9C80F7]/25 flex items-center justify-between text-[11px] font-bold text-[#9C80F7]">
-                <span>🗺 Карта / сызба — слайдты қара</span>
-                <span class="font-mono text-[10px] opacity-80">${q.start}</span>
-              </div>
-            ` : ''}
-            <div class="relative w-full aspect-video bg-black">
-              <video
-                data-r2-video="true"
-                class="w-full h-full object-contain bg-black"
-                src="${q.videoUrl}"
-                ${autoplay ? 'autoplay' : ''}
-                ${state.muted ? 'muted' : ''}
-                controls
-                playsinline
-                preload="metadata"
-              ></video>
-            </div>
-            <div class="px-2.5 py-2 bg-[#0E0E12] flex items-center justify-between gap-2 text-[11px]">
-              <div class="flex items-center gap-1.5">
-                <button data-player-action="replay" class="px-2.5 py-1 rounded-lg bg-[#16161D] hover:bg-[#22222D] text-white font-bold active:scale-95 transition">
-                  ↻ Қайталау
-                </button>
-                <button data-player-action="mute" class="px-2 py-1 rounded-lg bg-[#16161D] hover:bg-[#22222D] text-white font-bold active:scale-95 transition" title="Дыбыс">
-                  ${state.muted ? '🔇' : '🔊'}
-                </button>
-              </div>
-              <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-[#16161D] hover:bg-[#22222D] text-[#94A3B8] hover:text-white font-bold transition">
-                YouTube ↗
-              </a>
-            </div>
-          </div>
-        `;
+    $('saveSubjectsBtn').onclick = async () => {
+      if (tempSelectedSubjects.length === 0) {
+        $('subjectError').textContent = 'Кем дегенде 1 пән таңдаңыз (ұсынылады: 5 пән).';
+        $('subjectError').classList.remove('hidden');
+        return;
       }
+      $('subjectError').classList.add('hidden');
+      $('saveSubjectsBtn').disabled = true;
 
-      // 2) Запасной вариант: YouTube embed (для старых вопросов без клипа R2)
-      const muteVal = state.muted ? 1 : 0;
-      const autoVal = autoplay ? 1 : 0;
-      const embedUrl = `https://www.youtube-nocookie.com/embed/${q.videoId}?start=${q.startSec}&end=${q.endSec}&autoplay=${autoVal}&mute=${muteVal}&playsinline=1&rel=0&modestbranding=1`;
+      const { error } = await sb.rpc('update_selected_subjects', { subjects: tempSelectedSubjects });
+      $('saveSubjectsBtn').disabled = false;
 
-      return `
-        <div class="rounded-2xl overflow-hidden bg-[#0E0E12] hairline">
-          ${isVisualHint ? `
-            <div class="px-3 py-1.5 bg-[#9C80F7]/15 border-b border-[#9C80F7]/25 flex items-center justify-between text-[11px] font-bold text-[#9C80F7]">
-              <span>🗺 Карта / сызба — слайдты қара</span>
-              <span class="font-mono text-[10px] opacity-80">${q.start}</span>
-            </div>
-          ` : ''}
-          <div class="relative w-full aspect-video bg-black">
-            <iframe
-              class="w-full h-full border-0"
-              src="${embedUrl}"
-              title="UBTok Video"
-              referrerpolicy="strict-origin-when-cross-origin"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowfullscreen
-            ></iframe>
-          </div>
-          <div class="px-2.5 py-2 bg-[#0E0E12] flex items-center justify-between gap-2 text-[11px]">
-            <div class="flex items-center gap-1.5">
-              <button data-player-action="replay" class="px-2.5 py-1 rounded-lg bg-[#16161D] hover:bg-[#22222D] text-white font-bold active:scale-95 transition">
-                ↻ Қайталау
-              </button>
-              <button data-player-action="mute" class="px-2 py-1 rounded-lg bg-[#16161D] hover:bg-[#22222D] text-white font-bold active:scale-95 transition" title="Дыбыс">
-                ${state.muted ? '🔇' : '🔊'}
-              </button>
-            </div>
-            <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-red-500/15 border border-red-500/30 text-red-400 font-bold hover:bg-red-500/25 transition">
-              YouTube ↗
-            </a>
-          </div>
-        </div>
-      `;
-    }
-
-    function attachPlayerActionListeners(container, q, autoplayState) {
-      const videoEl = container.querySelector('video[data-r2-video="true"]');
-      const replayBtn = container.querySelector('[data-player-action="replay"]');
-      const muteBtn = container.querySelector('[data-player-action="mute"]');
-
-      if (videoEl) {
-        videoEl.muted = state.muted;
-        if (autoplayState) {
-          const playPromise = videoEl.play();
-          if (playPromise && typeof playPromise.catch === 'function') {
-            playPromise.catch(() => {});
-          }
-        }
-        if (replayBtn) {
-          replayBtn.addEventListener('click', () => {
-            videoEl.currentTime = 0;
-            videoEl.play().catch(() => {});
-          });
-        }
-        if (muteBtn) {
-          muteBtn.addEventListener('click', () => {
-            state.muted = !state.muted;
-            videoEl.muted = state.muted;
-            muteBtn.textContent = state.muted ? '🔇' : '🔊';
-          });
-        }
+      if (error) {
+        $('subjectError').textContent = error.message;
+        $('subjectError').classList.remove('hidden');
         return;
       }
 
-      if (replayBtn) {
-        replayBtn.addEventListener('click', () => {
-          container.innerHTML = buildVideoPlayerHTML(q, true, q.hasImage && !state.cardAnswered);
-          attachPlayerActionListeners(container, q, true);
-        });
-      }
-      if (muteBtn) {
-        muteBtn.addEventListener('click', () => {
-          state.muted = !state.muted;
-          container.innerHTML = buildVideoPlayerHTML(q, autoplayState, q.hasImage && !state.cardAnswered);
-          attachPlayerActionListeners(container, q, autoplayState);
-        });
-      }
-    }
+      profile.selected_subjects = [...tempSelectedSubjects];
+      activeFilters = [];
+      await openFeed();
+    };
 
-    // =========================================================================
-    // 7. RENDERING
-    // =========================================================================
-    function updateHeaderGoal() {
-      const count = state.meta.dailyCount;
-      const pct = Math.min(100, Math.round((count / DAILY_GOAL_TARGET) * 100));
-      document.getElementById('goal-text').textContent = `${count} / ${DAILY_GOAL_TARGET}`;
-      document.getElementById('goal-mini-bar').style.width = `${pct}%`;
-
-      const badge = document.getElementById('nav-saved-badge');
-      const bmCount = state.bookmarks.size;
-      if (bmCount > 0) {
-        badge.textContent = bmCount;
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
-
-      document.getElementById('mode-icon').textContent = state.randomMode ? '🎲' : '🔢';
-    }
-
-    function renderSubjectPills() {
-      const container = document.getElementById('subject-pills');
-      const subjects = ['ALL', ...new Set(state.questions.map(q => q.subject))];
+    // Feed
+    function renderCategoryChips() {
+      const container = $('categoryChips');
       container.innerHTML = '';
 
-      subjects.forEach(sub => {
-        const isActive = !state.mistakesOnly && state.selectedSubject === sub;
-        const btn = document.createElement('button');
-        btn.className = isActive
-          ? 'shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#9C80F7] text-black transition active:scale-95'
-          : 'shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0E0E12] hairline text-[#94A3B8] hover:text-white transition active:scale-95';
-        btn.textContent = sub === 'ALL' ? `Барлығы (${state.questions.length})` : sub;
-        btn.addEventListener('click', () => {
-          state.mistakesOnly = false;
-          state.selectedSubject = sub;
-          rebuildQueue();
-          renderSubjectPills();
-          renderCurrentCard('up');
-        });
-        container.appendChild(btn);
-      });
-
-      if (state.mistakesOnly) {
-        const mPill = document.createElement('button');
-        mPill.className = 'shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#EF4444] text-white transition active:scale-95';
-        mPill.textContent = '🎯 Қателер ✕';
-        mPill.addEventListener('click', () => {
-          state.mistakesOnly = false;
-          rebuildQueue();
-          renderSubjectPills();
-          renderCurrentCard('up');
-        });
-        container.prepend(mPill);
-      }
-    }
-
-    function updateBookmarkButton(q) {
-      const isSaved = q && state.bookmarks.has(q.id);
-      const barBtn = document.getElementById('btn-save-bar');
-      const barIcon = document.getElementById('icon-save-bar');
-
-      if (isSaved) {
-        barBtn.className = 'w-11 h-11 rounded-2xl bg-[#9C80F7]/20 border border-[#9C80F7]/45 text-[#9C80F7] flex items-center justify-center active:scale-95 transition shrink-0';
-        barIcon.setAttribute('fill', 'currentColor');
-      } else {
-        barBtn.className = 'w-11 h-11 rounded-2xl bg-[#0E0E12] hairline text-[#94A3B8] flex items-center justify-center hover:text-white hover:bg-[#16161D] active:scale-95 transition shrink-0';
-        barIcon.setAttribute('fill', 'none');
-      }
-    }
-
-    function renderCurrentCard(direction = 'up') {
-      const card = document.getElementById('question-card');
-      const emptyBox = document.getElementById('feed-empty');
-      const actionBar = document.getElementById('feed-action-bar');
-      const q = getCurrentQuestion();
-
-      if (!q) {
-        card.classList.add('hidden');
-        actionBar.classList.add('hidden');
-        emptyBox.classList.remove('hidden');
-        return;
-      }
-
-      emptyBox.classList.add('hidden');
-      card.classList.remove('hidden');
-      actionBar.classList.remove('hidden');
-
-      state.cardAnswered = false;
-      state.selectedMulti = new Set();
-      state.selectedMatch = { '1': null, '2': null };
-
-      card.classList.remove('anim-slide-up', 'anim-slide-down', 'anim-shake', 'anim-success-pulse');
-      void card.offsetWidth;
-      card.classList.add(direction === 'down' ? 'anim-slide-down' : 'anim-slide-up');
-
-      document.getElementById('feed-scroll').scrollTop = 0;
-
-      document.getElementById('q-subject').textContent = q.subject;
-      document.getElementById('q-number').textContent = `#${q.q} (${state.currentIndex + 1}/${state.queue.length})`;
-      document.getElementById('q-type-badge').textContent =
-        q.type === 'multi' ? 'Бірнеше жауап' :
-        q.type === 'match' ? 'Сәйкестендіру' : '1 жауап';
-      document.getElementById('q-topic').textContent = q.topic || q.subject;
-      document.getElementById('q-time-pill').textContent = `${q.start}–${q.end}`;
-      document.getElementById('q-text').textContent = q.question;
-      document.getElementById('q-author').textContent = q.author;
-
-      const ctxBox = document.getElementById('context-box');
-      const ctxBody = document.getElementById('context-text-body');
-      const ctxChev = document.getElementById('icon-context-chevron');
-      if (q.contextText) {
-        ctxBox.classList.remove('hidden');
-        ctxBody.textContent = q.contextText;
-        ctxBody.classList.add('hidden');
-        ctxChev.style.transform = 'rotate(0deg)';
-      } else {
-        ctxBox.classList.add('hidden');
-      }
-
-      const topSlot = document.getElementById('video-slot-top');
-      const bottomSlot = document.getElementById('video-slot-bottom');
-      bottomSlot.innerHTML = '';
-      bottomSlot.classList.add('hidden');
-
-      if (q.hasImage) {
-        topSlot.classList.remove('hidden');
-        topSlot.innerHTML = buildVideoPlayerHTML(q, false, true);
-        attachPlayerActionListeners(topSlot, q, false);
-      } else {
-        topSlot.innerHTML = '';
-        topSlot.classList.add('hidden');
-      }
-
-      document.getElementById('feedback-area').classList.add('hidden');
-      document.getElementById('feedback-explanation').classList.add('hidden');
-      document.getElementById('btn-reveal-answer').classList.remove('hidden');
-      const checkBtn = document.getElementById('btn-check-answer');
-      if (q.type === 'single') {
-        checkBtn.classList.add('hidden');
-      } else {
-        checkBtn.classList.remove('hidden');
-      }
-
-      updateBookmarkButton(q);
-      renderOptions(q);
-    }
-
-    function renderOptions(q) {
-      const container = document.getElementById('options-container');
-      container.innerHTML = '';
-      const keys = Object.keys(q.options);
-
-      if (q.type === 'single') {
-        keys.forEach(letter => {
-          const btn = document.createElement('button');
-          btn.dataset.letter = letter;
-          btn.className = 'option-btn w-full px-3.5 py-3 rounded-2xl bg-[#0E0E12] hairline hover:bg-[#16161D] text-left flex items-center gap-3 active:scale-[0.985] transition';
-          btn.innerHTML = `
-            <span class="opt-letter w-8 h-8 rounded-xl bg-[#16161D] text-[#9C80F7] font-black text-xs flex items-center justify-center shrink-0">${letter}</span>
-            <span class="text-sm font-semibold text-white leading-snug flex-1">${q.options[letter] || `Нұсқа ${letter}`}</span>
-          `;
-          btn.addEventListener('click', () => {
-            if (state.cardAnswered) return;
-            evaluateSingle(q, letter);
-          });
-          container.appendChild(btn);
-        });
-      } else if (q.type === 'multi') {
-        keys.forEach(letter => {
-          const btn = document.createElement('button');
-          btn.dataset.letter = letter;
-          btn.className = 'option-btn w-full px-3.5 py-3 rounded-2xl bg-[#0E0E12] hairline hover:bg-[#16161D] text-left flex items-center gap-3 active:scale-[0.985] transition';
-          btn.innerHTML = `
-            <span class="opt-letter w-8 h-8 rounded-xl bg-[#16161D] text-[#9C80F7] font-black text-xs flex items-center justify-center shrink-0">${letter}</span>
-            <span class="text-sm font-semibold text-white leading-snug flex-1">${q.options[letter] || `Нұсқа ${letter}`}</span>
-            <span class="opt-check w-5 h-5 rounded-md border border-white/20 flex items-center justify-center text-[11px] shrink-0"></span>
-          `;
-          btn.addEventListener('click', () => {
-            if (state.cardAnswered) return;
-            if (state.selectedMulti.has(letter)) {
-              state.selectedMulti.delete(letter);
-              btn.classList.remove('border-[#9C80F7]', 'bg-[#9C80F7]/15');
-              btn.querySelector('.opt-check').textContent = '';
-              btn.querySelector('.opt-check').classList.remove('bg-[#9C80F7]', 'border-[#9C80F7]', 'text-black');
-            } else {
-              state.selectedMulti.add(letter);
-              btn.classList.add('border-[#9C80F7]', 'bg-[#9C80F7]/15');
-              btn.querySelector('.opt-check').textContent = '✓';
-              btn.querySelector('.opt-check').classList.add('bg-[#9C80F7]', 'border-[#9C80F7]', 'text-black');
-            }
-          });
-          container.appendChild(btn);
-        });
-      } else if (q.type === 'match') {
-        const legend = document.createElement('div');
-        legend.className = 'p-3 rounded-2xl bg-[#0E0E12] hairline grid grid-cols-1 gap-1.5 text-xs';
-        keys.forEach(letter => {
-          const row = document.createElement('div');
-          row.className = 'flex items-baseline gap-2';
-          row.innerHTML = `<span class="font-black text-[#9C80F7] shrink-0">${letter})</span><span class="text-slate-200 font-medium">${q.options[letter] || ''}</span>`;
-          legend.appendChild(row);
-        });
-        container.appendChild(legend);
-
-        ['1', '2'].forEach(num => {
-          const rowBox = document.createElement('div');
-          rowBox.className = 'p-3 rounded-2xl bg-[#0E0E12] hairline flex items-center justify-between gap-2';
-          rowBox.innerHTML = `<span class="text-xs font-extrabold text-white shrink-0">Пункт ${num} →</span>`;
-
-          const btnGroup = document.createElement('div');
-          btnGroup.className = 'flex items-center gap-1.5';
-          keys.forEach(letter => {
-            const b = document.createElement('button');
-            b.dataset.matchNum = num;
-            b.dataset.matchLetter = letter;
-            b.className = 'match-btn w-10 h-10 rounded-xl bg-[#16161D] hairline text-xs font-black text-slate-300 hover:text-white active:scale-90 transition';
-            b.textContent = letter;
-            b.addEventListener('click', () => {
-              if (state.cardAnswered) return;
-              state.selectedMatch[num] = letter;
-              btnGroup.querySelectorAll('.match-btn').forEach(el => {
-                el.classList.remove('bg-[#9C80F7]', 'text-black', 'border-[#9C80F7]');
-                el.classList.add('bg-[#16161D]', 'text-slate-300');
-              });
-              b.classList.remove('bg-[#16161D]', 'text-slate-300');
-              b.classList.add('bg-[#9C80F7]', 'text-black', 'border-[#9C80F7]');
-            });
-            btnGroup.appendChild(b);
-          });
-          rowBox.appendChild(btnGroup);
-          container.appendChild(rowBox);
-        });
-      }
-    }
-
-    // =========================================================================
-    // 8. ANSWER EVALUATION & VIDEO TRIGGER
-    // =========================================================================
-    function finalizeAnswer(q, isCorrect, isRevealed = false) {
-      state.cardAnswered = true;
-      document.getElementById('btn-check-answer').classList.add('hidden');
-      document.getElementById('btn-reveal-answer').classList.add('hidden');
-
-      const prev = state.progress[q.id];
-      if (!prev) {
-        state.meta.dailyCount += 1;
-      }
-      if (isRevealed) {
-        state.progress[q.id] = { status: 'revealed', at: Date.now() };
-        state.meta.streak = 0;
-      } else if (isCorrect) {
-        state.progress[q.id] = { status: 'correct', at: Date.now() };
-        state.meta.streak += 1;
-      } else {
-        state.progress[q.id] = { status: 'wrong', at: Date.now() };
-        state.meta.streak = 0;
-      }
-      saveLocalState();
-      updateHeaderGoal();
-
-      const feedbackArea = document.getElementById('feedback-area');
-      const banner = document.getElementById('feedback-banner');
-      const fbText = document.getElementById('feedback-text');
-      const fbBadge = document.getElementById('feedback-badge');
-      const fbExp = document.getElementById('feedback-explanation');
-      const card = document.getElementById('question-card');
-
-      feedbackArea.classList.remove('hidden');
-
-      if (isRevealed) {
-        banner.className = 'px-3.5 py-3 rounded-2xl text-sm font-bold flex items-center justify-between gap-2 border bg-[#9C80F7]/15 border-[#9C80F7]/40 text-[#C4B5FD]';
-        fbText.textContent = 'Дұрыс жауап көрсетілді';
-        fbBadge.textContent = q.answer;
-      } else if (isCorrect) {
-        banner.className = 'px-3.5 py-3 rounded-2xl text-sm font-bold flex items-center justify-between gap-2 border bg-[#22C55E]/15 border-[#22C55E]/40 text-[#4ADE80]';
-        fbText.textContent = 'Дұрыс! 🔥';
-        fbBadge.textContent = `Жауап: ${q.answer}`;
-        card.classList.add('anim-success-pulse');
-        spawnConfetti();
-      } else {
-        banner.className = 'px-3.5 py-3 rounded-2xl text-sm font-bold flex items-center justify-between gap-2 border bg-[#EF4444]/15 border-[#EF4444]/40 text-[#F87171]';
-        fbText.textContent = 'Қате 😕';
-        fbBadge.textContent = `Дұрысы: ${q.answer}`;
-        card.classList.add('anim-shake');
-      }
-
-      if (q.explanation) {
-        fbExp.textContent = q.explanation;
-        fbExp.classList.remove('hidden');
-      } else {
-        fbExp.classList.add('hidden');
-      }
-
-      if (q.hasImage) {
-        const topSlot = document.getElementById('video-slot-top');
-        topSlot.classList.remove('hidden');
-        topSlot.innerHTML = buildVideoPlayerHTML(q, true, false);
-        attachPlayerActionListeners(topSlot, q, true);
-      } else {
-        const bottomSlot = document.getElementById('video-slot-bottom');
-        bottomSlot.classList.remove('hidden');
-        bottomSlot.innerHTML = buildVideoPlayerHTML(q, true, false);
-        attachPlayerActionListeners(bottomSlot, q, true);
-        setTimeout(() => {
-          const scroller = document.getElementById('feed-scroll');
-          scroller.scrollTo({ top: scroller.scrollHeight, behavior: 'smooth' });
-        }, 120);
-      }
-    }
-
-    function evaluateSingle(q, chosen) {
-      const correct = parseCorrectAnswer(q.answer, 'single');
-      const isCorrect = chosen === correct;
-
-      document.querySelectorAll('#options-container .option-btn').forEach(btn => {
-        const l = btn.dataset.letter;
-        if (l === correct) {
-          btn.className = 'option-btn w-full px-3.5 py-3 rounded-2xl bg-[#22C55E]/15 border border-[#22C55E] text-left flex items-center gap-3 transition';
-          btn.querySelector('.opt-letter').className = 'opt-letter w-8 h-8 rounded-xl bg-[#22C55E] text-black font-black text-xs flex items-center justify-center shrink-0';
-        } else if (l === chosen && !isCorrect) {
-          btn.className = 'option-btn w-full px-3.5 py-3 rounded-2xl bg-[#EF4444]/15 border border-[#EF4444] text-left flex items-center gap-3 transition';
-          btn.querySelector('.opt-letter').className = 'opt-letter w-8 h-8 rounded-xl bg-[#EF4444] text-white font-black text-xs flex items-center justify-center shrink-0';
-        } else {
-          btn.classList.add('opacity-45');
-        }
-      });
-
-      finalizeAnswer(q, isCorrect, false);
-    }
-
-    function evaluateMulti(q) {
-      if (state.selectedMulti.size === 0) {
-        showToast('Кемінде 1 нұсқа таңдаңыз');
-        return;
-      }
-      const correctArr = parseCorrectAnswer(q.answer, 'multi');
-      const correctSet = new Set(correctArr);
-      const chosenArr = [...state.selectedMulti];
-      const isCorrect = chosenArr.length === correctSet.size && chosenArr.every(x => correctSet.has(x));
-
-      document.querySelectorAll('#options-container .option-btn').forEach(btn => {
-        const l = btn.dataset.letter;
-        const isRightOpt = correctSet.has(l);
-        const isChosen = state.selectedMulti.has(l);
-
-        if (isRightOpt && isChosen) {
-          btn.className = 'option-btn w-full px-3.5 py-3 rounded-2xl bg-[#22C55E]/15 border border-[#22C55E] text-left flex items-center gap-3 transition';
-        } else if (isRightOpt && !isChosen) {
-          btn.className = 'option-btn w-full px-3.5 py-3 rounded-2xl bg-[#22C55E]/10 border border-dashed border-[#22C55E] text-left flex items-center gap-3 transition';
-        } else if (!isRightOpt && isChosen) {
-          btn.className = 'option-btn w-full px-3.5 py-3 rounded-2xl bg-[#EF4444]/15 border border-[#EF4444] text-left flex items-center gap-3 transition';
-        } else {
-          btn.classList.add('opacity-40');
-        }
-      });
-
-      finalizeAnswer(q, isCorrect, false);
-    }
-
-    function evaluateMatch(q) {
-      if (!state.selectedMatch['1'] || !state.selectedMatch['2']) {
-        showToast('1 және 2 пункттерінің екеуін де таңдаңыз');
-        return;
-      }
-      const correctMap = parseCorrectAnswer(q.answer, 'match');
-      const isCorrect = state.selectedMatch['1'] === correctMap['1'] && state.selectedMatch['2'] === correctMap['2'];
-
-      document.querySelectorAll('#options-container .match-btn').forEach(btn => {
-        const num = btn.dataset.matchNum;
-        const letter = btn.dataset.matchLetter;
-        if (correctMap[num] === letter) {
-          btn.className = 'match-btn w-10 h-10 rounded-xl bg-[#22C55E] text-black font-black text-xs transition';
-        } else if (state.selectedMatch[num] === letter && correctMap[num] !== letter) {
-          btn.className = 'match-btn w-10 h-10 rounded-xl bg-[#EF4444] text-white font-black text-xs transition';
-        } else {
-          btn.classList.add('opacity-35');
-        }
-      });
-
-      finalizeAnswer(q, isCorrect, false);
-    }
-
-    function revealCurrentAnswer() {
-      const q = getCurrentQuestion();
-      if (!q || state.cardAnswered) return;
-
-      if (q.type === 'single') {
-        const correct = parseCorrectAnswer(q.answer, 'single');
-        document.querySelectorAll('#options-container .option-btn').forEach(btn => {
-          if (btn.dataset.letter === correct) {
-            btn.className = 'option-btn w-full px-3.5 py-3 rounded-2xl bg-[#9C80F7]/20 border border-[#9C80F7] text-left flex items-center gap-3 transition';
-          } else {
-            btn.classList.add('opacity-45');
-          }
-        });
-      } else if (q.type === 'multi') {
-        const correctSet = new Set(parseCorrectAnswer(q.answer, 'multi'));
-        document.querySelectorAll('#options-container .option-btn').forEach(btn => {
-          if (correctSet.has(btn.dataset.letter)) {
-            btn.className = 'option-btn w-full px-3.5 py-3 rounded-2xl bg-[#9C80F7]/20 border border-[#9C80F7] text-left flex items-center gap-3 transition';
-          } else {
-            btn.classList.add('opacity-40');
-          }
-        });
-      } else if (q.type === 'match') {
-        const correctMap = parseCorrectAnswer(q.answer, 'match');
-        document.querySelectorAll('#options-container .match-btn').forEach(btn => {
-          if (correctMap[btn.dataset.matchNum] === btn.dataset.matchLetter) {
-            btn.className = 'match-btn w-10 h-10 rounded-xl bg-[#9C80F7] text-black font-black text-xs transition';
-          } else {
-            btn.classList.add('opacity-35');
-          }
-        });
-      }
-
-      finalizeAnswer(q, false, true);
-    }
-
-    // =========================================================================
-    // 9. NAVIGATION, TABS, SAVED & PROGRESS VIEWS
-    // =========================================================================
-    function goNext() {
-      if (!state.queue.length) return;
-      state.currentIndex = (state.currentIndex + 1) % state.queue.length;
-      renderCurrentCard('up');
-    }
-
-    function goPrev() {
-      if (!state.queue.length) return;
-      state.currentIndex = (state.currentIndex - 1 + state.queue.length) % state.queue.length;
-      renderCurrentCard('down');
-    }
-
-    function jumpToQuestion(qId) {
-      state.mistakesOnly = false;
-      state.selectedSubject = 'ALL';
-      rebuildQueue(qId);
-      renderSubjectPills();
-      switchTab('feed');
-      renderCurrentCard('up');
-    }
-
-    function switchTab(tabName) {
-      state.activeTab = tabName;
-      const views = {
-        feed: document.getElementById('view-feed'),
-        saved: document.getElementById('view-saved'),
-        progress: document.getElementById('view-progress')
+      const allChip = document.createElement('button');
+      allChip.type = 'button';
+      allChip.className = 'chip' + (activeFilters.length === 0 ? ' active' : '');
+      allChip.textContent = 'Барлығы';
+      allChip.onclick = () => {
+        activeFilters = [];
+        renderCategoryChips();
+        loadQuestions();
       };
-      const navs = {
-        feed: document.getElementById('nav-feed'),
-        saved: document.getElementById('nav-saved'),
-        progress: document.getElementById('nav-progress')
-      };
+      container.appendChild(allChip);
 
-      Object.keys(views).forEach(k => {
-        if (k === tabName) {
-          views[k].classList.remove('hidden');
-          views[k].classList.add('flex');
-          navs[k].classList.remove('text-[#94A3B8]');
-          navs[k].classList.add('text-[#9C80F7]');
-        } else {
-          views[k].classList.add('hidden');
-          views[k].classList.remove('flex');
-          navs[k].classList.add('text-[#94A3B8]');
-          navs[k].classList.remove('text-[#9C80F7]');
-        }
+      (profile.selected_subjects || []).forEach((subj) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'chip' + (activeFilters.includes(subj) ? ' active' : '');
+        chip.textContent = subj;
+        chip.onclick = () => {
+          if (activeFilters.includes(subj)) {
+            activeFilters = activeFilters.filter((s) => s !== subj);
+          } else {
+            activeFilters.push(subj);
+          }
+          renderCategoryChips();
+          loadQuestions();
+        };
+        container.appendChild(chip);
       });
-
-      if (tabName === 'saved') renderSavedView();
-      if (tabName === 'progress') renderProgressView();
     }
 
-    function renderSavedView() {
-      const list = document.getElementById('saved-list');
-      const savedQs = state.questions.filter(q => state.bookmarks.has(q.id));
-      document.getElementById('saved-count-label').textContent = savedQs.length;
+    function openPaywall() {
+      const msg = encodeURIComponent(`Сәлем! UBTok PRO қосқым келеді. Менің поштам: ${profile.email}`);
+      $('telegramPayBtn').href = `https://t.me/${TELEGRAM_USER}?text=${msg}`;
+      showView('paywallView');
+    }
 
-      if (savedQs.length === 0) {
-        list.innerHTML = `
-          <div class="p-8 rounded-2xl bg-[#0E0E12] hairline text-center space-y-2">
-            <div class="text-3xl">🔖</div>
-            <div class="text-sm font-bold text-white">Сақталған сұрақтар жоқ</div>
-            <p class="text-xs text-[#94A3B8]">Қиын сұрақтарды кейін қайталау үшін төменгі панельдегі 🔖 батырмасын басыңыз.</p>
-          </div>
-        `;
+    async function openFeed() {
+      if (!profile.is_pro && profile.answered_count >= FREE_LIMIT) {
+        openPaywall();
+        return;
+      }
+      renderCategoryChips();
+      showView('feedView');
+      await loadQuestions();
+    }
+
+    async function loadQuestions() {
+      const targetSubjects = activeFilters.length > 0 ? activeFilters : profile.selected_subjects;
+      const { data, error } = await sb
+        .from('questions')
+        .select('*')
+        .in('subject', targetSubjects)
+        .limit(50);
+
+      if (error) {
+        $('qText').textContent = 'Қате: ' + error.message;
         return;
       }
 
-      list.innerHTML = '';
-      savedQs.forEach(q => {
-        const item = document.createElement('button');
-        item.className = 'w-full p-3.5 rounded-2xl bg-[#0E0E12] hairline hover:bg-[#16161D] text-left space-y-1 active:scale-[0.985] transition';
-        item.innerHTML = `
-          <div class="flex items-center justify-between text-[11px] font-bold">
-            <span class="text-[#9C80F7]">${q.subject} • #${q.q}</span>
-            <span class="text-[#94A3B8] font-mono">${q.start}</span>
-          </div>
-          <div class="text-xs font-bold text-white line-clamp-2">${q.question}</div>
-        `;
-        item.addEventListener('click', () => jumpToQuestion(q.id));
-        list.appendChild(item);
-      });
+      questionsPool = (data || []).sort(() => Math.random() - 0.5);
+      showNextQuestion();
     }
 
-    function renderProgressView() {
-      const total = state.questions.length;
-      let solved = 0, correct = 0, wrong = 0;
+    function showNextQuestion() {
+      if (!profile.is_pro && profile.answered_count >= FREE_LIMIT) {
+        openPaywall();
+        return;
+      }
 
-      state.questions.forEach(q => {
-        const p = state.progress[q.id];
-        if (p) {
-          solved++;
-          if (p.status === 'correct') correct++;
-          if (p.status === 'wrong') wrong++;
-        }
-      });
+      answeredCurrent = false;
+      $('nextBtn').classList.add('hidden');
+      $('optionsList').innerHTML = '';
 
-      const acc = solved > 0 ? Math.round((correct / solved) * 100) : 0;
-      const dailyPct = Math.min(100, Math.round((state.meta.dailyCount / DAILY_GOAL_TARGET) * 100));
+      if (questionsPool.length === 0) {
+        $('qSubject').textContent = 'Бос';
+        $('qText').textContent = 'Таңдалған пәндер бойынша сұрақтар әлі қосылмаған.';
+        $('videoWrap').classList.add('hidden');
+        return;
+      }
 
-      document.getElementById('prog-streak-pill').textContent = `🔥 ${state.meta.streak} қатар`;
-      document.getElementById('prog-daily-title').textContent = `${state.meta.dailyCount} / ${DAILY_GOAL_TARGET} сұрақ`;
-      document.getElementById('prog-daily-pct').textContent = `${dailyPct}%`;
-      document.getElementById('prog-daily-bar').style.width = `${dailyPct}%`;
+      currentQuestion = questionsPool.pop();
+      $('qSubject').textContent = currentQuestion.subject;
+      $('qText').textContent = currentQuestion.question_text;
 
-      document.getElementById('stat-solved').textContent = solved;
-      document.getElementById('stat-accuracy').textContent = `${acc}%`;
-      document.getElementById('stat-wrong').textContent = wrong;
-      document.getElementById('prog-total-q').textContent = `${total} сұрақ`;
+      if (currentQuestion.video_url) {
+        $('qVideo').src = currentQuestion.video_url;
+        $('videoWrap').classList.remove('hidden');
+      } else {
+        $('qVideo').removeAttribute('src');
+        $('videoWrap').classList.add('hidden');
+      }
 
-      const subList = document.getElementById('subject-stats-list');
-      const subjects = [...new Set(state.questions.map(q => q.subject))];
-      subList.innerHTML = '';
-      subjects.forEach(sub => {
-        const qs = state.questions.filter(q => q.subject === sub);
-        const sSolved = qs.filter(q => state.progress[q.id]).length;
-        const pct = Math.round((sSolved / qs.length) * 100);
-        const row = document.createElement('div');
-        row.className = 'p-3 rounded-2xl bg-[#0E0E12] hairline space-y-1.5';
-        row.innerHTML = `
-          <div class="flex items-center justify-between text-xs font-bold">
-            <span class="text-white">${sub}</span>
-            <span class="text-[#94A3B8]">${sSolved} / ${qs.length} (${pct}%)</span>
-          </div>
-          <div class="w-full h-1.5 rounded-full bg-[#16161D] overflow-hidden">
-            <div class="h-full rounded-full bg-[#9C80F7]" style="width:${pct}%"></div>
-          </div>
-        `;
-        subList.appendChild(row);
-      });
-
-      const allList = document.getElementById('all-questions-list');
-      allList.innerHTML = '';
-      state.questions.forEach(q => {
-        const p = state.progress[q.id];
-        const statusDot =
-          p?.status === 'correct' ? '<span class="text-[#22C55E] font-black">✓</span>' :
-          p?.status === 'wrong' ? '<span class="text-[#EF4444] font-black">✕</span>' :
-          p?.status === 'revealed' ? '<span class="text-[#9C80F7] font-black">👁</span>' :
-          '<span class="text-slate-600">•</span>';
-
+      const letters = ['A', 'B', 'C', 'D'];
+      (currentQuestion.options || []).forEach((optText, idx) => {
         const btn = document.createElement('button');
-        btn.className = 'w-full px-3 py-2.5 rounded-xl bg-[#0E0E12] hairline hover:bg-[#16161D] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition';
-        btn.innerHTML = `
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center text-xs">${statusDot}</span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">#${q.q} ${q.topic || q.question}</div>
-              <div class="text-[10px] text-[#94A3B8] truncate">${q.subject} • ${q.start}</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-mono text-[#94A3B8] shrink-0">${q.hasImage ? '🗺' : ''} →</span>
-        `;
-        btn.addEventListener('click', () => jumpToQuestion(q.id));
-        allList.appendChild(btn);
+        btn.type = 'button';
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="letter">${letters[idx] || idx + 1}</span><span>${optText}</span>`;
+        btn.onclick = () => handleAnswer(idx);
+        $('optionsList').appendChild(btn);
       });
     }
 
-    // =========================================================================
-    // 10. EVENT LISTENERS
-    // =========================================================================
-    function initEvents() {
-      document.getElementById('nav-feed').addEventListener('click', () => switchTab('feed'));
-      document.getElementById('nav-saved').addEventListener('click', () => switchTab('saved'));
-      document.getElementById('nav-progress').addEventListener('click', () => switchTab('progress'));
-      document.getElementById('btn-goal-pill').addEventListener('click', () => switchTab('progress'));
+    async function handleAnswer(selectedIdx) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
 
-      document.getElementById('btn-mode-toggle').addEventListener('click', () => {
-        state.randomMode = !state.randomMode;
-        const cur = getCurrentQuestion();
-        rebuildQueue(cur ? cur.id : null);
-        updateHeaderGoal();
-        showToast(state.randomMode ? '🎲 Ақылды рандом қосылды' : '🔢 Ретімен көрсету қосылды');
+      const buttons = Array.from($('optionsList').children);
+      buttons.forEach((btn, idx) => {
+        if (idx === currentQuestion.correct_index) btn.classList.add('correct');
+        else if (idx === selectedIdx) btn.classList.add('wrong');
       });
 
-      document.getElementById('btn-reset-filter').addEventListener('click', () => {
-        state.mistakesOnly = false;
-        state.selectedSubject = 'ALL';
-        rebuildQueue();
-        renderSubjectPills();
-        renderCurrentCard('up');
-      });
+      const { data: newCount } = await sb.rpc('increment_answered_count');
+      if (typeof newCount === 'number') {
+        profile.answered_count = newCount;
+        updateHeader();
+      }
 
-      document.getElementById('btn-toggle-context').addEventListener('click', () => {
-        const body = document.getElementById('context-text-body');
-        const chev = document.getElementById('icon-context-chevron');
-        const hidden = body.classList.toggle('hidden');
-        chev.style.transform = hidden ? 'rotate(0deg)' : 'rotate(180deg)';
-      });
-
-      document.getElementById('btn-action-replay').addEventListener('click', () => {
-        const q = getCurrentQuestion();
-        if (!q) return;
-        const slot = q.hasImage ? document.getElementById('video-slot-top') : document.getElementById('video-slot-bottom');
-        if (!q.hasImage) {
-          document.getElementById('feedback-area').classList.remove('hidden');
-        }
-        slot.classList.remove('hidden');
-        slot.innerHTML = buildVideoPlayerHTML(q, true, false);
-        attachPlayerActionListeners(slot, q, true);
-      });
-
-      document.getElementById('btn-check-answer').addEventListener('click', () => {
-        const q = getCurrentQuestion();
-        if (!q || state.cardAnswered) return;
-        if (q.type === 'multi') evaluateMulti(q);
-        else if (q.type === 'match') evaluateMatch(q);
-      });
-      document.getElementById('btn-reveal-answer').addEventListener('click', revealCurrentAnswer);
-
-      document.getElementById('btn-next-primary').addEventListener('click', goNext);
-      document.getElementById('btn-prev-bar').addEventListener('click', goPrev);
-
-      document.getElementById('btn-save-bar').addEventListener('click', () => {
-        const q = getCurrentQuestion();
-        if (!q) return;
-        if (state.bookmarks.has(q.id)) {
-          state.bookmarks.delete(q.id);
-          showToast('Сақталғандардан алынды');
-        } else {
-          state.bookmarks.add(q.id);
-          showToast('Сұрақ сақталды 🔖');
-        }
-        saveLocalState();
-        updateBookmarkButton(q);
-        updateHeaderGoal();
-      });
-
-      document.getElementById('btn-share-bar').addEventListener('click', () => {
-        const q = getCurrentQuestion();
-        if (!q) return;
-        const txt = `UBTok • ${q.subject} (#${q.q})\n${q.question}\nhttps://www.youtube.com/watch?v=${q.videoId}&t=${q.startSec}s`;
-        const ok = copyTextFallback(txt);
-        showToast(ok ? 'Сілтеме көшірілді 📋' : 'Көшіру мүмкін болмады');
-      });
-
-      document.getElementById('btn-drill-mistakes').addEventListener('click', () => {
-        const wrongCount = state.questions.filter(q => state.progress[q.id]?.status === 'wrong').length;
-        if (wrongCount === 0) {
-          showToast('Қате сұрақтар жоқ! Жарайсың 🔥');
-          return;
-        }
-        state.mistakesOnly = true;
-        rebuildQueue();
-        renderSubjectPills();
-        switchTab('feed');
-        renderCurrentCard('up');
-        showToast(`🎯 ${wrongCount} қате сұрақ іріктелді`);
-      });
-
-      // Reset Progress (Inline Confirm)
-      const resetInit = document.getElementById('btn-reset-init');
-      const resetBox = document.getElementById('reset-confirm-box');
-      resetInit.addEventListener('click', () => {
-        resetInit.classList.add('hidden');
-        resetBox.classList.remove('hidden');
-      });
-      document.getElementById('btn-reset-cancel').addEventListener('click', () => {
-        resetBox.classList.add('hidden');
-        resetInit.classList.remove('hidden');
-      });
-      document.getElementById('btn-reset-confirm').addEventListener('click', () => {
-        state.progress = {};
-        state.bookmarks = new Set();
-        state.meta = { dailyDate: getTodayStr(), dailyCount: 0, streak: 0 };
-        saveLocalState();
-        updateHeaderGoal();
-        rebuildQueue();
-        renderProgressView();
-        resetBox.classList.add('hidden');
-        resetInit.classList.remove('hidden');
-        showToast('Прогресс тазаланды');
-      });
-
-      document.addEventListener('keydown', (e) => {
-        const tag = document.activeElement?.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-        if (state.activeTab !== 'feed') return;
-
-        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-          e.preventDefault();
-          goNext();
-        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-          e.preventDefault();
-          goPrev();
-        }
-      });
+      $('nextBtn').classList.remove('hidden');
     }
 
-    // =========================================================================
-    // 11. BOOTSTRAP
-    // =========================================================================
-    let hasBooted = false;
-    function bootApp() {
-      if (hasBooted) return;
-      hasBooted = true;
+    $('nextBtn').onclick = () => {
+      if (!profile.is_pro && profile.answered_count >= FREE_LIMIT) {
+        openPaywall();
+      } else {
+        showNextQuestion();
+      }
+    };
 
-      try {
-        loadLocalMeta();
-        loadBuiltInQuestionsSync();
-        rebuildQueue();
-        renderSubjectPills();
-        updateHeaderGoal();
-        initEvents();
-        renderCurrentCard('up');
-        loadExternalSubjectsInBackground();
-      } catch (err) {
-        console.error('UBTok boot error:', err);
-        const qText = document.getElementById('q-text');
-        if (qText) qText.textContent = 'Қате орын алды: ' + (err?.message || err);
+    async function bootstrapSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) {
+        currentUser = null;
+        profile = null;
+        updateHeader();
+        showView('authView');
+        return;
+      }
+
+      currentUser = session.user;
+      const { data, error } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
+      if (error || !data) {
+        await sb.auth.signOut();
+        currentUser = null;
+        profile = null;
+        updateHeader();
+        showView('authView');
+        $('authError').textContent = 'Профиль қатесі: ' + (error ? error.message : 'Профиль табылмады');
+        $('authError').classList.remove('hidden');
+        return;
+      }
+
+      profile = data;
+      updateHeader();
+
+      if (!profile.selected_subjects || profile.selected_subjects.length === 0) {
+        tempSelectedSubjects = [];
+        renderSubjectsGrid();
+        showView('subjectsView');
+      } else {
+        await openFeed();
       }
     }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', bootApp);
-    } else {
-      bootApp();
-    }
+    initTheme();
+    bootstrapSession().catch((e) => {
+      document.body.innerHTML = '<pre style="color:#ef4444;padding:20px;white-space:pre-wrap">' + e.stack + '</pre>';
+    });
   </script>
 </body>
 </html>
