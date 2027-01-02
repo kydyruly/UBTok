@@ -574,7 +574,7 @@ async function enforceSingleDeviceSession() {
     .eq('id', user.id)
     .single();
 
-  if (error || !profile) return;
+  if (error || !profile) { if (error) console.warn('session check error:', error); return; }
 
   if (!profile.active_session_id) {
     await claimSessionOnLogin();
@@ -589,11 +589,16 @@ async function enforceSingleDeviceSession() {
   }
 }
 
-document.addEventListener('visibilitychange', () => {
+function triggerSessionCheck() {
   if (document.visibilityState === 'visible') {
     enforceSingleDeviceSession();
   }
-});
+}
+
+document.addEventListener('visibilitychange', triggerSessionCheck);
+window.addEventListener('focus', enforceSingleDeviceSession);
+window.addEventListener('pageshow', enforceSingleDeviceSession);
+setInterval(triggerSessionCheck, 20000);
 
 enforceSingleDeviceSession();
 
