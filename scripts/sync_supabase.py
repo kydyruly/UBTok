@@ -53,6 +53,9 @@ for path in sorted(glob.glob("data/*.json")):
         has_image = bool(item.get("hasImage", False))
 
         if item.get("type") == "matching" and item.get("left") and item.get("right") and item.get("pairs"):
+            if not subject:
+                continue
+            q_text = q_text or "Сәйкестендіріңіз:"
             options = {"__type": "matching", "left": item["left"], "right": item["right"], "pairs": item["pairs"]}
             correct_idx = 0
         else:
