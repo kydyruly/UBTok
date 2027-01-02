@@ -1,3 +1,23 @@
+import re
+
+LATEX_CMD_RE = re.compile(r"\\(sqrt|frac|int|sin|cos|tan|cot|log|ln|lim|sum|pm|le|ge|neq|cdot|times|pi|infty|alpha|beta|gamma|Delta|vec|overline)")
+
+def fix_latex(text):
+    if not isinstance(text, str) or "$" in text or not LATEX_CMD_RE.search(text):
+        return text
+    lines = []
+    for line in text.split("\n"):
+        if not LATEX_CMD_RE.search(line):
+            lines.append(line)
+        elif not re.search(r"[А-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі]", line):
+            lines.append(f"${line.strip()}$")
+        elif ":" in line and LATEX_CMD_RE.search(line.split(":", 1)[1]):
+            left, right = line.split(":", 1)
+            lines.append(f"{left}: ${right.strip()}$")
+        else:
+            lines.append(line)
+    return "\n".join(lines)
+
 import glob, json, os, urllib.request, urllib.error
 
 SUPABASE_URL = "https://rmcgqsqnfewgcydzqdyj.supabase.co"
@@ -67,8 +87,8 @@ for path in sorted(glob.glob("data/*.json")):
         if key in existing_map:
             if context or explanation or has_image:
                 req("PATCH", f"questions?id=eq.{existing_map[key]}", {
-                    "context": context,
-                    "explanation": explanation,
+                    "context": fix_latex(context),
+                    "explanation": fix_latex(explanation),
                     "has_image": has_image,
                 })
                 updated += 1
@@ -77,12 +97,12 @@ for path in sorted(glob.glob("data/*.json")):
         existing_map[key] = True
         to_insert.append({
             "subject": subject,
-            "question_text": q_text,
-            "options": options,
+            "question_text": fix_latex(q_text),
+            "options": [fix_latex(o) for o in options] if isinstance(options, list) else options,
             "correct_index": correct_idx,
             "video_url": video_url,
-            "context": context,
-            "explanation": explanation,
+            "context": fix_latex(context),
+            "explanation": fix_latex(explanation),
             "has_image": has_image,
         })
 

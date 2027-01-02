@@ -964,8 +964,9 @@ enforceSingleDeviceSession();
     }
 
     function renderMath(el) {
-      const qEl = $('qText');
-      if (qEl && !qEl.textContent.includes('$') && /\\(sqrt|frac|int|sin|cos|tan|log|ln|lim|sum|pm|le|ge|neq|cdot|times|pi|infty)/.test(qEl.textContent)) {
+      const targets = el ? [ $('qText'), $('qExplanation'), ...el.querySelectorAll('.option-btn span:last-child') ] : [];
+      targets.forEach((qEl) => {
+      if (qEl && !qEl.textContent.includes('$') && /\\(sqrt|frac|int|sin|cos|tan|cot|log|ln|lim|sum|pm|le|ge|neq|cdot|times|pi|infty)/.test(qEl.textContent)) {
         qEl.textContent = qEl.textContent
           .split('\n')
           .map((line) => {
@@ -979,6 +980,7 @@ enforceSingleDeviceSession();
           })
           .join('\n');
       }
+      });
       if (window.renderMathInElement && el) {
         renderMathInElement(el, {
           delimiters: [
