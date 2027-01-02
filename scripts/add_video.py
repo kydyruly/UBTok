@@ -240,7 +240,7 @@ def main():
     print("Отправляю видео в Gemini 2.5 Flash для точного парсинга...")
     client = genai.Client(api_key=api_key)
     response = client.models.generate_content(
-        model="gemini-pro-latest",
+        model="gemini-3.8-flash",
         contents=types.Content(
             parts=[
                 types.Part(file_data=types.FileData(file_uri=clean_url)),
