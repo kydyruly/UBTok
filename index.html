@@ -552,6 +552,51 @@
     ];
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SESSION_KEY = 'ubtok_session_id';
+
+async function claimSessionOnLogin() {
+  const sessionId = crypto.randomUUID
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  localStorage.setItem(SESSION_KEY, sessionId);
+  const { error } = await sb.rpc('claim_device_session', { p_session_id: sessionId });
+  if (error) console.error('claimSessionOnLogin error:', error);
+}
+
+async function enforceSingleDeviceSession() {
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) return;
+
+  const localId = localStorage.getItem(SESSION_KEY);
+  const { data: profile, error } = await sb
+    .from('profiles')
+    .select('active_session_id')
+    .eq('id', user.id)
+    .single();
+
+  if (error || !profile) return;
+
+  if (!profile.active_session_id) {
+    await claimSessionOnLogin();
+    return;
+  }
+
+  if (localId !== profile.active_session_id) {
+    localStorage.removeItem(SESSION_KEY);
+    await sb.auth.signOut();
+    alert('Аккаунт был открыт на другом устройстве. Выполнен выход из текущей сессии.');
+    location.reload();
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    enforceSingleDeviceSession();
+  }
+});
+
+enforceSingleDeviceSession();
+
 
     let currentUser = null;
     let profile = null;
@@ -644,6 +689,7 @@
       }
       $('authSubmitBtn').disabled = true;
       const res = isSignUp ? await sb.auth.signUp({ email, password }) : await sb.auth.signInWithPassword({ email, password });
+      if (!res.error) await claimSessionOnLogin();
       $('authSubmitBtn').disabled = false;
       if (res.error) {
         $('authError').textContent = res.error.message;
