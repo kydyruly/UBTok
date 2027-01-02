@@ -584,8 +584,7 @@ async function enforceSingleDeviceSession() {
   if (localId !== profile.active_session_id) {
     localStorage.removeItem(SESSION_KEY);
     await sb.auth.signOut();
-    alert('Аккаунт был открыт на другом устройстве. Выполнен выход из текущей сессии.');
-    location.reload();
+    window.location.replace(window.location.pathname);
   }
 }
 
