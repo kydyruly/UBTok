@@ -3,7 +3,7 @@
     "id": "geo",
     "name": "География",
     "icon": "🌍",
-    "embedded": true
+    "file": "./data/geo.json"
   },
   {
     "id": "history",
