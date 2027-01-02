@@ -964,6 +964,21 @@ enforceSingleDeviceSession();
     }
 
     function renderMath(el) {
+      const qEl = $('qText');
+      if (qEl && !qEl.textContent.includes('$') && /\\(sqrt|frac|int|sin|cos|tan|log|ln|lim|sum|pm|le|ge|neq|cdot|times|pi|infty)/.test(qEl.textContent)) {
+        qEl.textContent = qEl.textContent
+          .split('\n')
+          .map((line) => {
+            if (!/\\[a-zA-Z]+/.test(line)) return line;
+            if (!/[А-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі]/.test(line)) return `$${line.trim()}$`;
+            const idx = line.indexOf(':');
+            if (idx !== -1 && /\\[a-zA-Z]+/.test(line.slice(idx + 1))) {
+              return line.slice(0, idx + 1) + ' $' + line.slice(idx + 1).trim() + '$';
+            }
+            return line;
+          })
+          .join('\n');
+      }
       if (window.renderMathInElement && el) {
         renderMathInElement(el, {
           delimiters: [
