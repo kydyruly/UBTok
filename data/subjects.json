@@ -10,5 +10,10 @@
     "name": "Қазақстан тарихы",
     "icon": "🏛️",
     "file": "./data/history.json"
+  },
+  {
+    "id": "math",
+    "name": "Математика",
+    "file": "./data/math.json"
   }
 ]

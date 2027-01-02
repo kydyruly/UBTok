@@ -1,0 +1,419 @@
+[
+  {
+    "type": "single",
+    "videoId": "Fu8yfn5nilY",
+    "start": 793,
+    "end": 1013,
+    "hasImage": false,
+    "context": "",
+    "question": "4sin^2(x/2) - cos x + 1 = 0 теңдеуін шешіңіз:",
+    "options": [
+      "π/2 + πk, k ∈ Z",
+      "πk, k ∈ Z",
+      "2πk, k ∈ Z",
+      "πk/2, k ∈ Z"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Тригонометриялық теңдеуді формула көмегімен түрлендіріп, шешімдерін табамыз, нәтижесінде C нұсқасы шығады.",
+    "subject": "Математика",
+    "id": "math_1",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/math/math_1.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "Fu8yfn5nilY",
+    "start": 1014,
+    "end": 1136,
+    "hasImage": true,
+    "context": "Суретте функцияның графигі берілген.",
+    "question": "1. Функцияның нөлдерінің саны\n2. Функцияның экстремум нүктелерінің саны",
+    "options": [],
+    "correct": [],
+    "explanation": "Графиктен функцияның x осін қиятын нүктелері (нөлдері) 2 екенін, ал экстремум нүктелері (сындырық нүктелері) 3 екенін көреміз.",
+    "subject": "Математика",
+    "id": "math_2",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/math/math_2.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "Fu8yfn5nilY",
+    "start": 1137,
+    "end": 1244,
+    "hasImage": false,
+    "context": "",
+    "question": "Бұрыштың неше симметрия осі бар екенін анықтаңыз:",
+    "options": [
+      "Шексіз көп",
+      "1",
+      "Жоқ",
+      "2"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Кез келген бұрыштың қақ ортасынан (биссектрисасынан) өтетін тура 1 ғана симметрия осі бар.",
+    "subject": "Математика",
+    "id": "math_3",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/math/math_3.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "Fu8yfn5nilY",
+    "start": 1245,
+    "end": 1506,
+    "hasImage": false,
+    "context": "",
+    "question": "Теңдеулер жүйесінің шешімін белгілеңіз:\n{ log_4(x) + log_16(y)^2 = 2\n{ log_4(y) - log_4(x) = 1",
+    "options": [
+      "(8; 2)",
+      "(4; 1)",
+      "(2; 8)",
+      "(6; 2)"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Логарифм қасиеттерін қолданып жүйені шешкенде (2; 8) жұбы шығады.",
+    "subject": "Математика",
+    "id": "math_4",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/math/math_4.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "Fu8yfn5nilY",
+    "start": 1507,
+    "end": 1795,
+    "hasImage": false,
+    "context": "",
+    "question": "y = 3x^2 + 5, y = 0, x = -2, x = 0 қиысықтарымен шектелген фигура ауданының сан мәні жатқан аралық(тар):",
+    "options": [
+      "[2; 18]",
+      "(22; 36)",
+      "(12; 25)",
+      "(32; 46)",
+      "(10; 27)",
+      "(20; 23)"
+    ],
+    "correct": [
+      0,
+      2,
+      4
+    ],
+    "explanation": "Анықталған интеграл арқылы ауданды есептегенде 18 шығады, бұл мән A, C, E аралықтарына тиісті.",
+    "subject": "Математика",
+    "id": "math_5",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/math/math_5.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "Fu8yfn5nilY",
+    "start": 1796,
+    "end": 2228,
+    "hasImage": false,
+    "context": "",
+    "question": "Өрнектің мәндер жиынын табыңыз: y = 1 / (sin^6(x) + cos^6(x))",
+    "options": [],
+    "correct": [],
+    "explanation": "Бөлімін қысқаша көбейту формулалары арқылы түрлендірсек, мәндер жиыны [1; 4] аралығы екені шығады.",
+    "subject": "Математика",
+    "id": "math_6",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/math/math_6.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "Fu8yfn5nilY",
+    "start": 2229,
+    "end": 2439,
+    "hasImage": false,
+    "context": "",
+    "question": "Радиустары 1-ге тең өзара жанасатын төрт шеңбердің центрлері квадраттың төбелерінде орналасқан. Оларға сырттай сызылған және олармен жанасатын шеңбердің радиусын анықтаңыз.",
+    "options": [
+      "√2 + 1",
+      "√2",
+      "2",
+      "2√2 + 2"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Квадраттың диагоналі мен шеңбер радиустарын қолданып есептегенде √2 + 1 шығады.",
+    "subject": "Математика",
+    "id": "math_7",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/math/math_7.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "Fu8yfn5nilY",
+    "start": 2440,
+    "end": 2697,
+    "hasImage": false,
+    "context": "",
+    "question": "A(1; 2; -2) және B(3; -2; 4) нүктелері арқылы өтетін түзудің канондық теңдеуін жазыңыз:",
+    "options": [
+      "(x-1)/1 = (y+2)/1 = (z-2)/-2",
+      "(x-1)/1 = (y-2)/1 = (z+2)/-2",
+      "(x-1)/2 = (y-2)/-4 = (z+2)/6",
+      "(x+1)/2 = (y+2)/-4 = (z-2)/6"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Бағыттаушы вектордың координаттары (2; -4; 6) болады, ал бастапқы нүкте А(1; 2; -2).",
+    "subject": "Математика",
+    "id": "math_8",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/math/math_8.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "Fu8yfn5nilY",
+    "start": 2698,
+    "end": 3061,
+    "hasImage": false,
+    "context": "",
+    "question": "Теңдеулер жүйесінің шешімдерінің қосындысын табыңыз:\n{ 2x + y = 2 - lg2\n{ 2lg(2^x) - lg(5^y) = lg2 - lg5",
+    "options": [
+      "5",
+      "-2",
+      "1",
+      "-1"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Логарифм қасиеттерін қолданып x және y мәндерін тауып, оларды қосқанда 1 шығады (C нұсқасы).",
+    "subject": "Математика",
+    "id": "math_9",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/math/math_9.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "Fu8yfn5nilY",
+    "start": 3062,
+    "end": 3296,
+    "hasImage": false,
+    "context": "",
+    "question": "∫ (3^(x^2 + 2x) * (x + 1)) dx интегралын есептеңіз.",
+    "options": [],
+    "correct": [],
+    "explanation": "Алмастыру әдісімен (t = x^2 + 2x) интегралды есептейміз.",
+    "subject": "Математика",
+    "id": "math_10",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/math/math_10.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "Fu8yfn5nilY",
+    "start": 3297,
+    "end": 3558,
+    "hasImage": true,
+    "context": "Сол жақтағы суретте төбесі дұрыс алтыбұрышты пирамида тәріздес ғимараттың фотосы көрсетілген. Модель бойынша пирамиданың бүйыр қыры 35 м, ал табан қабырғасы 20 м.",
+    "question": "Дұрыс төртбұрышты қиық пирамиданың табандарының ұзындығы 3 және 5 ал, биіктігі √15 тең. Қиық пирамиданың толық бетінің ауданын табыңыз.",
+    "options": [
+      "100",
+      "98",
+      "96",
+      "92"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Қиық пирамиданың табан аудандары мен бүйыр бетінің аудандарын формула бойынша есептегенде 98 шығады (B нұсқасы).",
+    "subject": "Математика",
+    "id": "math_11",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/math/math_11.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "Fu8yfn5nilY",
+    "start": 3559,
+    "end": 3905,
+    "hasImage": false,
+    "context": "",
+    "question": "Шеңбердің радиусы 4-ке тең. Центрлік бұрышы 45°. 1. Кіші секторының ауданын табыңыз. 2. Кіші сегментінің ауданын табыңыз.",
+    "options": [],
+    "correct": [],
+    "explanation": "Сектор ауданы формулысы арқылы 2π, ал сегмент ауданы үшін 2π - 4√2 табамыз.",
+    "subject": "Математика",
+    "id": "math_12",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/math/math_12.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "Fu8yfn5nilY",
+    "start": 3906,
+    "end": 3949,
+    "hasImage": false,
+    "context": "",
+    "question": "Берілген көпмүшенің дәрежесін анықтаңыз: 8x^2 y^4 + 3x^2 y^2 - 7x^3 y^2",
+    "options": [
+      "4",
+      "5",
+      "6",
+      "15"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Әрбір мүшенің айнымалылар дәрежелерінің қосындысын қарастырамыз: 2+4=6, 2+2=4, 3+2=5. Ең үлкені 6.",
+    "subject": "Математика",
+    "id": "math_13",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/math/math_13.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "Fu8yfn5nilY",
+    "start": 3950,
+    "end": 4161,
+    "hasImage": false,
+    "context": "",
+    "question": "y = √(x + 3) + sin(2x - 1) функциясының x = 0,5 нүктесіндегі туындысының мәнін табыңыз",
+    "options": [
+      "√13",
+      "√15",
+      "√11",
+      "√14"
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "(u*v)' формуласы мен күрделі функцияның туындысын қолданып x = 0,5 қойғанда √14 шығады.",
+    "subject": "Математика",
+    "id": "math_14",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/math/math_14.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "Fu8yfn5nilY",
+    "start": 4162,
+    "end": 4303,
+    "hasImage": false,
+    "context": "",
+    "question": "y = 6x + 4 функция графигі P = -1/6 * x + 11, Q = 12 + 6x функциясы графиктерімен қалай орналасатынын сәйкестендіріңіз. 1. P-мен калай орналасқан: 2. Q-мен калай орналасқан:",
+    "options": [
+      "Параллель",
+      "Беттеседі",
+      "Перпендикуляр",
+      "Айқасады"
+    ],
+    "correct": [
+      2,
+      0
+    ],
+    "explanation": "Бұрыштық коэффициенттерді салыстырамыз: P үшін k1*k2 = -1 (перпендикуляр), Q үшін k1 = k2 (параллель).",
+    "subject": "Математика",
+    "id": "math_15",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/math/math_15.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "Fu8yfn5nilY",
+    "start": 4304,
+    "end": 4513,
+    "hasImage": false,
+    "context": "",
+    "question": "Теңдеуді шешіңіз: x^(lg(1/2 + 1/4 + 1/8 + ...) ) = 2^9",
+    "options": [
+      "x ∈ (-∞; +∞)",
+      "x ∈ (-∞; 0) ∪ (0; +∞)",
+      "x = 1",
+      "x = 2"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Шексіз кемімелі геометриялық прогрессияның қосындысы 1 береді, содан x = 2 шығады.",
+    "subject": "Математика",
+    "id": "math_16",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/math/math_16.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "Fu8yfn5nilY",
+    "start": 4514,
+    "end": 4806,
+    "hasImage": false,
+    "context": "",
+    "question": "Функцияның анықталу облысын табыңыз: f(x) = 2009 arcsin((2x^2 - 3)/5) + 2010",
+    "options": [
+      "[-1; 1]",
+      "[-2; 2]",
+      "[-34; 4016]",
+      "[-2025; 4030]"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Arcsint-ның анықталу облысы [-1; 1], теңсіздікті шешкенде [-2; 2] шығады.",
+    "subject": "Математика",
+    "id": "math_17",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/math/math_17.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "Fu8yfn5nilY",
+    "start": 4807,
+    "end": 5029,
+    "hasImage": false,
+    "context": "",
+    "question": "Ықшамдаңыз: sin^4(67,5°) + cos^4(67,5°)",
+    "options": [
+      "0",
+      "1",
+      "3/4",
+      "4"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Формуланы қолданып ықшамдағанда 3/4 мәні шығады.",
+    "subject": "Математика",
+    "id": "math_18",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/math/math_18.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "Fu8yfn5nilY",
+    "start": 5030,
+    "end": 5244,
+    "hasImage": false,
+    "context": "",
+    "question": "Теңсіздіктің ең үлкен бүтін шешімі: √(x^2 - 3x - 18) < 4 - x",
+    "options": [
+      "-2",
+      "-3",
+      "0",
+      "3"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Иррационал теңсіздікті шешкенде x < 6,9 және шарттарды ескергенде ең үлкен бүтін шешімі -3 болады.",
+    "subject": "Математика",
+    "id": "math_19",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/math/math_19.mp4"
+  },
+  {
+    "type": "single",
+    "videoId": "Fu8yfn5nilY",
+    "start": 5245,
+    "end": 5503,
+    "hasImage": true,
+    "context": "Сол жақтағы суретте төбесі дұрыс алтыбұрышты пирамида тәріздес ғимараттың фотосы көрсетілген. Модель бойынша пирамиданың бүйыр қыры 35 м, ал табан қабырғасы 20 м.",
+    "question": "Пирамиданың барлық қырларының санын табыңыз",
+    "options": [
+      "9",
+      "12",
+      "8",
+      "24"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Табаны алтыбұрыш болғандықтан, табанында 6 қыр, төбесінен түсетін 6 бүйыр қыр бар, барлығы 12 қыр.",
+    "subject": "Математика",
+    "id": "math_20",
+    "videoUrl": "https://pub-64bda3d92d054b9ab7843ac1cbe86da2.r2.dev/clips/math/math_20.mp4"
+  }
+]
