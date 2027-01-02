@@ -405,6 +405,9 @@
     .plan-price { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
     .plan-desc { font-size: 12.5px; color: var(--text-secondary); }
   </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 </head>
 <body>
   <div class="app">
@@ -957,6 +960,21 @@ enforceSingleDeviceSession();
           $('optionsList').appendChild(btn);
         });
       }
+      renderMath($('feedView'));
+    }
+
+    function renderMath(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false },
+            { left: '\\[', right: '\\]', display: true }
+          ],
+          throwOnError: false
+        });
+      }
     }
 
     async function handleAnswer(selectedIdx, matchingResult = null) {
@@ -989,6 +1007,7 @@ enforceSingleDeviceSession();
       if (currentQuestion.explanation && currentQuestion.explanation.trim()) {
         $('qExplanation').textContent = currentQuestion.explanation;
         $('qExplanation').classList.remove('hidden');
+        renderMath($('qExplanation'));
       }
       if (currentQuestion.video_url && $('videoWrap').classList.contains('hidden')) {
         $('qVideo').src = currentQuestion.video_url;
