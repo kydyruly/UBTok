@@ -836,7 +836,7 @@ enforceSingleDeviceSession();
         query = query.in('id', ids);
       } else {
         const targetSubjects = activeFilters.length > 0 ? activeFilters : profile.selected_subjects;
-        query = query.in('subject', targetSubjects).limit(15);
+        query = query.in('subject', targetSubjects).limit(200);
       }
 
       const { data, error } = await query;
