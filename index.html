@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>UBTok — ҰБТ видео форматында</title>
 
-  <!-- PWA & iOS -->
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#09090B" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -53,12 +52,7 @@
       --accent-hover: #5B21B6;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
@@ -90,7 +84,7 @@
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 20px;
+      margin-bottom: 16px;
       flex-shrink: 0;
     }
 
@@ -104,11 +98,7 @@
     }
     .brand-accent { color: var(--accent); }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
 
     .badge {
       height: 30px;
@@ -122,7 +112,6 @@
       font-variant-numeric: tabular-nums;
       display: inline-flex;
       align-items: center;
-      letter-spacing: 0.01em;
     }
     .badge.pro {
       background: var(--accent-soft);
@@ -143,28 +132,17 @@
       cursor: pointer;
       transition: background 0.15s, color 0.15s, border-color 0.15s;
     }
-    .icon-btn:hover {
-      background: var(--surface-hover);
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
-    .icon-btn svg {
-      width: 17px;
-      height: 17px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 1.8;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
+    .icon-btn:hover { background: var(--surface-hover); color: var(--text); border-color: var(--border-strong); }
+    .icon-btn.saved { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+    .icon-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .icon-btn.saved svg { fill: currentColor; }
 
-    /* PWA Banner */
     .pwa-banner {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 10px 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -174,14 +152,7 @@
       line-height: 1.4;
     }
 
-    /* Cards & Layout */
-    .view-center {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding-bottom: 40px;
-    }
+    .view-center { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 40px; }
 
     .card {
       background: var(--surface);
@@ -190,36 +161,16 @@
       padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
-    .card-header {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .card-header { display: flex; flex-direction: column; gap: 6px; }
+    .card-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
-    .card-title-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
+    h1, h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.025em; color: var(--text); }
+    .muted { color: var(--text-secondary); font-size: 13.5px; line-height: 1.5; }
 
-    h1, h2 {
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.025em;
-      color: var(--text);
-    }
-
-    .muted {
-      color: var(--text-secondary);
-      font-size: 13.5px;
-      line-height: 1.5;
-    }
-
-    /* Segmented Auth Switch */
+    /* Segmented */
     .segmented {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -229,15 +180,21 @@
       padding: 3px;
       gap: 3px;
     }
+    .segmented.three { grid-template-columns: 1fr 1.2fr 1.1fr; margin-bottom: 12px; }
+
     .seg-btn {
       height: 36px;
       border: none;
       border-radius: 7px;
       background: transparent;
       color: var(--text-secondary);
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
       transition: background 0.15s, color 0.15s;
     }
     .seg-btn.active {
@@ -245,14 +202,16 @@
       color: var(--text);
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
     }
-
-    /* Inputs */
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .seg-count {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text-secondary);
     }
+    .seg-btn.active .seg-count { background: var(--accent-soft); color: var(--accent); }
 
+    .field-group { display: flex; flex-direction: column; gap: 10px; }
     .input {
       width: 100%;
       height: 44px;
@@ -266,10 +225,7 @@
       transition: border-color 0.15s, background 0.15s;
     }
     .input::placeholder { color: var(--text-tertiary); }
-    .input:focus {
-      border-color: var(--accent);
-      background: var(--surface);
-    }
+    .input:focus { border-color: var(--accent); background: var(--surface); }
 
     .error-msg {
       background: var(--danger-soft);
@@ -282,7 +238,6 @@
       line-height: 1.4;
     }
 
-    /* Buttons */
     .btn {
       width: 100%;
       height: 44px;
@@ -303,22 +258,10 @@
     }
     .btn:hover { background: var(--accent-hover); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn svg {
-      width: 16px;
-      height: 16px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
+    .btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-    /* Subject Selection Grid */
-    .subject-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    /* Subjects */
+    .subject-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .subj-item {
       min-height: 44px;
       padding: 10px 12px;
@@ -336,63 +279,34 @@
       gap: 6px;
       transition: all 0.15s;
     }
-    .subj-item:hover {
-      border-color: var(--border-strong);
-      color: var(--text);
-    }
-    .subj-item.selected {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--text);
-      font-weight: 600;
-    }
-    .subj-check {
-      width: 15px;
-      height: 15px;
-      flex-shrink: 0;
-      stroke: var(--accent);
-      fill: none;
-      stroke-width: 2.2;
-      opacity: 0;
-    }
+    .subj-item:hover { border-color: var(--border-strong); color: var(--text); }
+    .subj-item.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--text); font-weight: 600; }
+    .subj-check { width: 15px; height: 15px; flex-shrink: 0; stroke: var(--accent); fill: none; stroke-width: 2.2; opacity: 0; }
     .subj-item.selected .subj-check { opacity: 1; }
 
-    /* Feed Chips */
-    .chips {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      margin-bottom: 14px;
-      scrollbar-width: none;
-    }
+    /* Chips */
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 12px; scrollbar-width: none; }
     .chips::-webkit-scrollbar { display: none; }
-
     .chip {
       flex: 0 0 auto;
-      height: 34px;
-      padding: 0 13px;
+      height: 32px;
+      padding: 0 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text-secondary);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
       transition: all 0.15s;
     }
     .chip:hover { color: var(--text); border-color: var(--border-strong); }
-    .chip.active {
-      background: var(--text);
-      border-color: var(--text);
-      color: var(--bg);
-      font-weight: 600;
-    }
+    .chip.active { background: var(--text); border-color: var(--text); color: var(--bg); font-weight: 600; }
 
     /* Question Card */
+    .q-top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .subject-tag {
       display: inline-flex;
-      align-self: flex-start;
       font-size: 11.5px;
       font-weight: 600;
       letter-spacing: 0.02em;
@@ -403,11 +317,37 @@
       border-radius: 6px;
     }
 
-    .question-text {
-      font-size: 16px;
+    .context-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      white-space: pre-line;
+    }
+    .context-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+
+    .question-text { font-size: 16px; line-height: 1.5; font-weight: 600; color: var(--text); }
+
+    .explanation-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      font-size: 13.5px;
       line-height: 1.5;
-      font-weight: 600;
-      color: var(--text);
+      color: var(--text-secondary);
     }
 
     .video-wrap {
@@ -417,19 +357,9 @@
       background: #000;
       border: 1px solid var(--border);
     }
-    .video-wrap video {
-      width: 100%;
-      max-height: 360px;
-      display: block;
-    }
+    .video-wrap video { width: 100%; max-height: 360px; display: block; }
 
-    /* Answer Options */
-    .options {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
+    .options { display: flex; flex-direction: column; gap: 8px; }
     .option-btn {
       width: 100%;
       text-align: left;
@@ -447,10 +377,7 @@
       align-items: center;
       transition: background 0.15s, border-color 0.15s;
     }
-    .option-btn:hover {
-      background: var(--surface-hover);
-      border-color: var(--border-strong);
-    }
+    .option-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
     .option-btn .letter {
       width: 24px;
       height: 24px;
@@ -465,67 +392,22 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .option-btn.correct {
-      border-color: var(--success);
-      background: var(--success-soft);
-    }
-    .option-btn.correct .letter {
-      background: var(--success);
-      border-color: var(--success);
-      color: #FFFFFF;
-    }
-    .option-btn.wrong {
-      border-color: var(--danger);
-      background: var(--danger-soft);
-    }
-    .option-btn.wrong .letter {
-      background: var(--danger);
-      border-color: var(--danger);
-      color: #FFFFFF;
-    }
+    .option-btn.correct { border-color: var(--success); background: var(--success-soft); }
+    .option-btn.correct .letter { background: var(--success); border-color: var(--success); color: #FFFFFF; }
+    .option-btn.wrong { border-color: var(--danger); background: var(--danger-soft); }
+    .option-btn.wrong .letter { background: var(--danger); border-color: var(--danger); color: #FFFFFF; }
 
-    /* Paywall Plans */
-    .plans {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .plan {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      border-radius: var(--radius-md);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .plan.featured {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-    .plan-label {
-      font-size: 11.5px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-tertiary);
-    }
+    .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .plan { border: 1px solid var(--border); background: var(--surface-2); border-radius: var(--radius-md); padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+    .plan.featured { border-color: var(--accent); background: var(--accent-soft); }
+    .plan-label { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-tertiary); }
     .plan.featured .plan-label { color: var(--accent); }
-    .plan-price {
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-top: 2px;
-    }
-    .plan-desc {
-      font-size: 12.5px;
-      color: var(--text-secondary);
-    }
+    .plan-price { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
+    .plan-desc { font-size: 12.5px; color: var(--text-secondary); }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- HEADER -->
     <header class="header">
       <div class="brand">
         <svg width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
@@ -538,20 +420,16 @@
 
       <div class="header-actions">
         <div id="statusBadge" class="badge hidden">0 / 20</div>
-
         <button id="subjectsBtn" class="icon-btn hidden" aria-label="Менің пәндерім" title="Менің пәндерім">
           <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="var(--surface)"/><circle cx="15" cy="12" r="2" fill="var(--surface)"/><circle cx="11" cy="18" r="2" fill="var(--surface)"/></svg>
         </button>
-
         <button id="themeBtn" class="icon-btn" aria-label="Тақырыпты ауыстыру" title="Тақырыпты ауыстыру"></button>
-
         <button id="logoutBtn" class="icon-btn hidden" aria-label="Шығу" title="Шығу">
           <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         </button>
       </div>
     </header>
 
-    <!-- PWA HINT -->
     <div id="pwaBanner" class="pwa-banner hidden">
       <span>Телефонға орнату: «Поделиться» → «На экран Домой»</span>
       <button id="pwaClose" class="icon-btn" style="width:26px;height:26px;border:none;background:transparent;" aria-label="Жабу">
@@ -559,31 +437,25 @@
       </button>
     </div>
 
-    <!-- AUTH SCREEN -->
     <section id="authView" class="view-center hidden">
       <div class="card">
         <div class="segmented">
           <button id="tabLogin" class="seg-btn active" type="button">Кіру</button>
           <button id="tabSignup" class="seg-btn" type="button">Тіркелу</button>
         </div>
-
         <div class="card-header">
           <h1 id="authTitle">Аккаунтқа кіру</h1>
           <p class="muted">ҰБТ сұрақтарын қысқа видео-талдау форматында шешіңіз.</p>
         </div>
-
         <div class="field-group">
           <input id="emailInput" class="input" type="email" placeholder="Email поштаңыз" autocomplete="email" />
           <input id="passInput" class="input" type="password" placeholder="Құпия сөз (кемі 6 таңба)" autocomplete="current-password" />
         </div>
-
         <div id="authError" class="error-msg hidden"></div>
-
         <button id="authSubmitBtn" class="btn" type="button">Кіру</button>
       </div>
     </section>
 
-    <!-- SUBJECT SELECTION SCREEN -->
     <section id="subjectsView" class="card hidden">
       <div class="card-header">
         <div class="card-title-row">
@@ -592,25 +464,42 @@
         </div>
         <p class="muted">Лентада тек сен таңдаған ҰБТ пәндерінің сұрақтары көрсетіледі.</p>
       </div>
-
       <div id="subjectGrid" class="subject-grid"></div>
       <div id="subjectError" class="error-msg hidden"></div>
       <button id="saveSubjectsBtn" class="btn" type="button">Сақтау және бастау</button>
     </section>
 
-    <!-- FEED SCREEN -->
     <main id="feedView" class="hidden">
+      <div class="segmented three">
+        <button id="modeFeedBtn" class="seg-btn active" type="button">Лента</button>
+        <button id="modeMistakesBtn" class="seg-btn" type="button">Қателер <span id="mistakesCount" class="seg-count">0</span></button>
+        <button id="modeSavedBtn" class="seg-btn" type="button">Сақталған <span id="savedCount" class="seg-count">0</span></button>
+      </div>
+
       <div id="categoryChips" class="chips"></div>
 
       <div id="questionCard" class="card">
-        <span id="qSubject" class="subject-tag">Пән</span>
+        <div class="q-top-row">
+          <span id="qSubject" class="subject-tag">Пән</span>
+          <button id="saveQBtn" class="icon-btn hidden" type="button" aria-label="Сұрақты сақтау" title="Сұрақты сақтау">
+            <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </button>
+        </div>
+
+        <div id="qContextWrap" class="context-box hidden">
+          <span class="context-label">Контекст</span>
+          <div id="qContext"></div>
+        </div>
+
         <div id="qText" class="question-text">Сұрақ жүктелуде...</div>
+
+        <div id="optionsList" class="options"></div>
+
+        <div id="qExplanation" class="explanation-box hidden"></div>
 
         <div id="videoWrap" class="video-wrap hidden">
           <video id="qVideo" controls playsinline preload="metadata"></video>
         </div>
-
-        <div id="optionsList" class="options"></div>
 
         <button id="nextBtn" class="btn hidden" type="button">
           <span>Келесі сұрақ</span>
@@ -619,14 +508,12 @@
       </div>
     </main>
 
-    <!-- PAYWALL SCREEN -->
     <section id="paywallView" class="view-center hidden">
       <div class="card">
         <div class="card-header">
           <h2>Тегін 20 сұрақ аяқталды</h2>
           <p class="muted">Шексіз видео-талдаулар мен барлық пәндерге қол жеткізу үшін PRO қосыңыз.</p>
         </div>
-
         <div class="plans">
           <div class="plan">
             <span class="plan-label">Айлық</span>
@@ -639,7 +526,6 @@
             <span class="plan-desc">Мәңгілікке</span>
           </div>
         </div>
-
         <a id="telegramPayBtn" class="btn" target="_blank" rel="noopener">
           <span>Telegram арқылы PRO алу</span>
           <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
@@ -660,20 +546,9 @@
     const ICON_CHECK = '<svg class="subj-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
 
     const ALL_SUBJECTS = [
-      'Қазақстан тарихы',
-      'Мат. сауаттылық',
-      'Оқу сауаттылығы',
-      'Математика',
-      'Физика',
-      'Информатика',
-      'Биология',
-      'Химия',
-      'География',
-      'Ағылшын тілі',
-      'Дүниежүзі тарихы',
-      'Құқық негіздері',
-      'Қазақ тілі',
-      'Қазақ әдебиеті'
+      'Қазақстан тарихы', 'Мат. сауаттылық', 'Оқу сауаттылығы', 'Математика',
+      'Физика', 'Информатика', 'Биология', 'Химия', 'География',
+      'Ағылшын тілі', 'Дүниежүзі тарихы', 'Құқық негіздері', 'Қазақ тілі', 'Қазақ әдебиеті'
     ];
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -683,11 +558,28 @@
     let isSignUp = false;
     let tempSelectedSubjects = [];
     let activeFilters = [];
+    let feedMode = 'feed'; // 'feed' | 'mistakes' | 'saved'
     let questionsPool = [];
     let currentQuestion = null;
     let answeredCurrent = false;
 
     const $ = (id) => document.getElementById(id);
+
+    // Local storage helpers for Mistakes & Saved
+    function getStoredList(key) {
+      if (!currentUser) return [];
+      try { return JSON.parse(localStorage.getItem(`ubtok_${key}_${currentUser.id}`) || '[]'); }
+      catch { return []; }
+    }
+    function setStoredList(key, arr) {
+      if (!currentUser) return;
+      localStorage.setItem(`ubtok_${key}_${currentUser.id}`, JSON.stringify(Array.from(new Set(arr))));
+      updateModeCounts();
+    }
+    function updateModeCounts() {
+      $('mistakesCount').textContent = getStoredList('mistakes').length;
+      $('savedCount').textContent = getStoredList('saved').length;
+    }
 
     // Theme
     function applyTheme(theme) {
@@ -696,12 +588,7 @@
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#09090B' : '#F4F4F6');
     }
-
-    function initTheme() {
-      const saved = localStorage.getItem('ubtok_theme') || 'dark';
-      applyTheme(saved);
-    }
-
+    applyTheme(localStorage.getItem('ubtok_theme') || 'dark');
     $('themeBtn').onclick = () => {
       const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       localStorage.setItem('ubtok_theme', next);
@@ -709,22 +596,13 @@
     };
 
     // PWA
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
-    }
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-    if (!isStandalone && !localStorage.getItem('ubtok_pwa_dismissed')) {
-      $('pwaBanner').classList.remove('hidden');
-    }
-    $('pwaClose').onclick = () => {
-      $('pwaBanner').classList.add('hidden');
-      localStorage.setItem('ubtok_pwa_dismissed', '1');
-    };
+    if (!isStandalone && !localStorage.getItem('ubtok_pwa_dismissed')) $('pwaBanner').classList.remove('hidden');
+    $('pwaClose').onclick = () => { $('pwaBanner').classList.add('hidden'); localStorage.setItem('ubtok_pwa_dismissed', '1'); };
 
     function showView(viewId) {
-      ['authView', 'subjectsView', 'feedView', 'paywallView'].forEach((id) => {
-        $(id).classList.toggle('hidden', id !== viewId);
-      });
+      ['authView', 'subjectsView', 'feedView', 'paywallView'].forEach((id) => $(id).classList.toggle('hidden', id !== viewId));
     }
 
     function updateHeader() {
@@ -732,7 +610,6 @@
       $('statusBadge').classList.toggle('hidden', !loggedIn);
       $('subjectsBtn').classList.toggle('hidden', !loggedIn);
       $('logoutBtn').classList.toggle('hidden', !loggedIn);
-
       if (loggedIn) {
         if (profile.is_pro) {
           $('statusBadge').textContent = 'PRO';
@@ -744,7 +621,7 @@
       }
     }
 
-    // Auth Tabs
+    // Auth
     function setAuthMode(signup) {
       isSignUp = signup;
       $('tabLogin').classList.toggle('active', !signup);
@@ -760,32 +637,25 @@
       const email = $('emailInput').value.trim();
       const password = $('passInput').value;
       $('authError').classList.add('hidden');
-
       if (!email || password.length < 6) {
         $('authError').textContent = 'Email және кемі 6 таңбалы құпия сөз енгізіңіз.';
         $('authError').classList.remove('hidden');
         return;
       }
-
       $('authSubmitBtn').disabled = true;
-      const res = isSignUp
-        ? await sb.auth.signUp({ email, password })
-        : await sb.auth.signInWithPassword({ email, password });
+      const res = isSignUp ? await sb.auth.signUp({ email, password }) : await sb.auth.signInWithPassword({ email, password });
       $('authSubmitBtn').disabled = false;
-
       if (res.error) {
         $('authError').textContent = res.error.message;
         $('authError').classList.remove('hidden');
         return;
       }
-
       await bootstrapSession();
     };
 
     $('logoutBtn').onclick = async () => {
       await sb.auth.signOut();
-      currentUser = null;
-      profile = null;
+      currentUser = null; profile = null;
       updateHeader();
       showView('authView');
     };
@@ -795,7 +665,6 @@
       $('subjCounter').textContent = `${tempSelectedSubjects.length} / 5`;
       const grid = $('subjectGrid');
       grid.innerHTML = '';
-
       ALL_SUBJECTS.forEach((subj) => {
         const selected = tempSelectedSubjects.includes(subj);
         const btn = document.createElement('button');
@@ -803,11 +672,8 @@
         btn.className = 'subj-item' + (selected ? ' selected' : '');
         btn.innerHTML = `<span>${subj}</span>${ICON_CHECK}`;
         btn.onclick = () => {
-          if (selected) {
-            tempSelectedSubjects = tempSelectedSubjects.filter((s) => s !== subj);
-          } else if (tempSelectedSubjects.length < 5) {
-            tempSelectedSubjects.push(subj);
-          }
+          if (selected) tempSelectedSubjects = tempSelectedSubjects.filter((s) => s !== subj);
+          else if (tempSelectedSubjects.length < 5) tempSelectedSubjects.push(subj);
           renderSubjectsGrid();
         };
         grid.appendChild(btn);
@@ -828,35 +694,55 @@
       }
       $('subjectError').classList.add('hidden');
       $('saveSubjectsBtn').disabled = true;
-
       const { error } = await sb.rpc('update_selected_subjects', { subjects: tempSelectedSubjects });
       $('saveSubjectsBtn').disabled = false;
-
       if (error) {
         $('subjectError').textContent = error.message;
         $('subjectError').classList.remove('hidden');
         return;
       }
-
       profile.selected_subjects = [...tempSelectedSubjects];
       activeFilters = [];
       await openFeed();
     };
 
-    // Feed
+    // Mode Switcher
+    function setFeedMode(mode) {
+      feedMode = mode;
+      $('modeFeedBtn').classList.toggle('active', mode === 'feed');
+      $('modeMistakesBtn').classList.toggle('active', mode === 'mistakes');
+      $('modeSavedBtn').classList.toggle('active', mode === 'saved');
+      $('categoryChips').classList.toggle('hidden', mode !== 'feed');
+      loadQuestions();
+    }
+    $('modeFeedBtn').onclick = () => setFeedMode('feed');
+    $('modeMistakesBtn').onclick = () => setFeedMode('mistakes');
+    $('modeSavedBtn').onclick = () => setFeedMode('saved');
+
+    // Save / Bookmark toggle
+    function updateSaveBtn() {
+      if (!currentQuestion) { $('saveQBtn').classList.add('hidden'); return; }
+      $('saveQBtn').classList.remove('hidden');
+      const isSaved = getStoredList('saved').includes(currentQuestion.id);
+      $('saveQBtn').classList.toggle('saved', isSaved);
+    }
+    $('saveQBtn').onclick = () => {
+      if (!currentQuestion) return;
+      let saved = getStoredList('saved');
+      if (saved.includes(currentQuestion.id)) saved = saved.filter((id) => id !== currentQuestion.id);
+      else saved.push(currentQuestion.id);
+      setStoredList('saved', saved);
+      updateSaveBtn();
+    };
+
     function renderCategoryChips() {
       const container = $('categoryChips');
       container.innerHTML = '';
-
       const allChip = document.createElement('button');
       allChip.type = 'button';
       allChip.className = 'chip' + (activeFilters.length === 0 ? ' active' : '');
       allChip.textContent = 'Барлығы';
-      allChip.onclick = () => {
-        activeFilters = [];
-        renderCategoryChips();
-        loadQuestions();
-      };
+      allChip.onclick = () => { activeFilters = []; renderCategoryChips(); loadQuestions(); };
       container.appendChild(allChip);
 
       (profile.selected_subjects || []).forEach((subj) => {
@@ -865,11 +751,8 @@
         chip.className = 'chip' + (activeFilters.includes(subj) ? ' active' : '');
         chip.textContent = subj;
         chip.onclick = () => {
-          if (activeFilters.includes(subj)) {
-            activeFilters = activeFilters.filter((s) => s !== subj);
-          } else {
-            activeFilters.push(subj);
-          }
+          if (activeFilters.includes(subj)) activeFilters = activeFilters.filter((s) => s !== subj);
+          else activeFilters.push(subj);
           renderCategoryChips();
           loadQuestions();
         };
@@ -884,59 +767,75 @@
     }
 
     async function openFeed() {
-      if (!profile.is_pro && profile.answered_count >= FREE_LIMIT) {
-        openPaywall();
-        return;
-      }
+      if (!profile.is_pro && profile.answered_count >= FREE_LIMIT) { openPaywall(); return; }
+      updateModeCounts();
       renderCategoryChips();
       showView('feedView');
       await loadQuestions();
     }
 
     async function loadQuestions() {
-      const targetSubjects = activeFilters.length > 0 ? activeFilters : profile.selected_subjects;
-      const { data, error } = await sb
-        .from('questions')
-        .select('*')
-        .in('subject', targetSubjects)
-        .limit(50);
-
-      if (error) {
-        $('qText').textContent = 'Қате: ' + error.message;
-        return;
+      let query = sb.from('questions').select('*');
+      if (feedMode === 'mistakes') {
+        const ids = getStoredList('mistakes');
+        if (ids.length === 0) { questionsPool = []; showNextQuestion(); return; }
+        query = query.in('id', ids);
+      } else if (feedMode === 'saved') {
+        const ids = getStoredList('saved');
+        if (ids.length === 0) { questionsPool = []; showNextQuestion(); return; }
+        query = query.in('id', ids);
+      } else {
+        const targetSubjects = activeFilters.length > 0 ? activeFilters : profile.selected_subjects;
+        query = query.in('subject', targetSubjects).limit(50);
       }
 
+      const { data, error } = await query;
+      if (error) { $('qText').textContent = 'Қате: ' + error.message; return; }
       questionsPool = (data || []).sort(() => Math.random() - 0.5);
       showNextQuestion();
     }
 
     function showNextQuestion() {
-      if (!profile.is_pro && profile.answered_count >= FREE_LIMIT) {
-        openPaywall();
-        return;
-      }
+      if (!profile.is_pro && profile.answered_count >= FREE_LIMIT) { openPaywall(); return; }
 
       answeredCurrent = false;
       $('nextBtn').classList.add('hidden');
+      $('qExplanation').classList.add('hidden');
       $('optionsList').innerHTML = '';
+      $('qVideo').pause();
+      $('qVideo').removeAttribute('src');
+      $('videoWrap').classList.add('hidden');
 
       if (questionsPool.length === 0) {
-        $('qSubject').textContent = 'Бос';
-        $('qText').textContent = 'Таңдалған пәндер бойынша сұрақтар әлі қосылмаған.';
-        $('videoWrap').classList.add('hidden');
+        currentQuestion = null;
+        updateSaveBtn();
+        $('qContextWrap').classList.add('hidden');
+        $('qSubject').textContent = feedMode === 'mistakes' ? 'Қатемен жұмыс' : feedMode === 'saved' ? 'Сақталғандар' : 'Бос';
+        $('qText').textContent = feedMode === 'mistakes'
+          ? 'Қазірше қате кеткен сұрақтар жоқ.'
+          : feedMode === 'saved'
+          ? 'Сақталған сұрақтар әлі жоқ.'
+          : 'Таңдалған пәндер бойынша сұрақтар әлі қосылмаған.';
         return;
       }
 
       currentQuestion = questionsPool.pop();
+      updateSaveBtn();
       $('qSubject').textContent = currentQuestion.subject;
+
+      if (currentQuestion.context && currentQuestion.context.trim()) {
+        $('qContext').textContent = currentQuestion.context;
+        $('qContextWrap').classList.remove('hidden');
+      } else {
+        $('qContextWrap').classList.add('hidden');
+      }
+
       $('qText').textContent = currentQuestion.question_text;
 
-      if (currentQuestion.video_url) {
+      // Если вопрос с картинкой/картой — показываем плеер сразу, иначе только после ответа
+      if (currentQuestion.has_image && currentQuestion.video_url) {
         $('qVideo').src = currentQuestion.video_url;
         $('videoWrap').classList.remove('hidden');
-      } else {
-        $('qVideo').removeAttribute('src');
-        $('videoWrap').classList.add('hidden');
       }
 
       const letters = ['A', 'B', 'C', 'D'];
@@ -954,11 +853,32 @@
       if (answeredCurrent) return;
       answeredCurrent = true;
 
+      const isCorrect = selectedIdx === currentQuestion.correct_index;
       const buttons = Array.from($('optionsList').children);
       buttons.forEach((btn, idx) => {
         if (idx === currentQuestion.correct_index) btn.classList.add('correct');
         else if (idx === selectedIdx) btn.classList.add('wrong');
       });
+
+      // Қатемен жұмыс
+      let mistakes = getStoredList('mistakes');
+      if (!isCorrect) {
+        mistakes.push(currentQuestion.id);
+        setStoredList('mistakes', mistakes);
+      } else if (feedMode === 'mistakes') {
+        mistakes = mistakes.filter((id) => id !== currentQuestion.id);
+        setStoredList('mistakes', mistakes);
+      }
+
+      // Показываем объяснение и видео-разбор ПОСЛЕ ответа
+      if (currentQuestion.explanation && currentQuestion.explanation.trim()) {
+        $('qExplanation').textContent = currentQuestion.explanation;
+        $('qExplanation').classList.remove('hidden');
+      }
+      if (currentQuestion.video_url && $('videoWrap').classList.contains('hidden')) {
+        $('qVideo').src = currentQuestion.video_url;
+        $('videoWrap').classList.remove('hidden');
+      }
 
       const { data: newCount } = await sb.rpc('increment_answered_count');
       if (typeof newCount === 'number') {
@@ -970,39 +890,31 @@
     }
 
     $('nextBtn').onclick = () => {
-      if (!profile.is_pro && profile.answered_count >= FREE_LIMIT) {
-        openPaywall();
-      } else {
-        showNextQuestion();
-      }
+      if (!profile.is_pro && profile.answered_count >= FREE_LIMIT) openPaywall();
+      else showNextQuestion();
     };
 
     async function bootstrapSession() {
       const { data: { session } } = await sb.auth.getSession();
       if (!session) {
-        currentUser = null;
-        profile = null;
+        currentUser = null; profile = null;
         updateHeader();
         showView('authView');
         return;
       }
-
       currentUser = session.user;
       const { data, error } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
       if (error || !data) {
         await sb.auth.signOut();
-        currentUser = null;
-        profile = null;
+        currentUser = null; profile = null;
         updateHeader();
         showView('authView');
         $('authError').textContent = 'Профиль қатесі: ' + (error ? error.message : 'Профиль табылмады');
         $('authError').classList.remove('hidden');
         return;
       }
-
       profile = data;
       updateHeader();
-
       if (!profile.selected_subjects || profile.selected_subjects.length === 0) {
         tempSelectedSubjects = [];
         renderSubjectsGrid();
@@ -1012,7 +924,6 @@
       }
     }
 
-    initTheme();
     bootstrapSession().catch((e) => {
       document.body.innerHTML = '<pre style="color:#ef4444;padding:20px;white-space:pre-wrap">' + e.stack + '</pre>';
     });
